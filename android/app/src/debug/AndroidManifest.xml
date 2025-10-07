@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" /> -->
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <!-- <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:host="*" />
+        </intent>
+    </queries> -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:targetApi="28"
+        tools:ignore="GoogleAppIndexingWarning">
+        <activity
+            android:name="com.facebook.react.devsupport.DevSettingsActivity"
+            android:exported="false"
+            tools:replace="android:exported" />
+        <activity
+            android:name="com.onesignal.NotificationOpenedActivityHMS"
+            android:exported="false"
+        />
+        <activity
+            android:name="com.onesignal.GcmBroadcastReceiver"
+            android:exported="false"
+        />
+        <activity
+            android:name="com.onesignal.BootUpReceiver"
+            android:exported="false"
+        />
+        <receiver
+            android:name="com.onesignal.UpgradeReceiver"
+            android:exported="false"
+        />
+        <receiver
+            android:name="com.onesignal.GcmBroadcastReceiver"
+            android:exported="false"
+        />
+        <receiver
+            android:name="com.onesignal.BootUpReceiver"
+            android:exported="false"
+        />
+    </application>
+</manifest>
