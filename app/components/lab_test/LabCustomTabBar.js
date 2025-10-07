@@ -1,9 +1,9 @@
 /* eslint-disable no-undef */
 const React = require('react');
-const {ViewPropTypes} = (ReactNative = require('react-native'));
 const PropTypes = require('prop-types');
+const {ViewPropTypes} = require('deprecated-react-native-prop-types');
 const createReactClass = require('create-react-class');
-const {StyleSheet, Text, View, Animated, Dimensions} = ReactNative;
+const {StyleSheet, Text, View, Animated, Dimensions} = require('react-native');
 const Button = require('./Button');
 
 import Constants from '../../util/Constants';

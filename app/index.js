@@ -57,7 +57,7 @@ import PaymentFailure from './components/payment/PaymentFailure';
 import TermsAndConditionScreen from './components/TermsAndConditionScreen';
 import ZoomImageScreen from './components/bookings/ZoomImageScreen';
 import BottomBar from './components/common/BottomBar';
-import {SafeAreaView} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {View} from 'react-native';
 import {navigationRef} from './rootNavigation';
 import Constants from './util/Constants';

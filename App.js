@@ -21,8 +21,7 @@ import {LogBox} from 'react-native';
 /**
  * Gets the store and registered scenes and sets that to provider
  */
-import {YellowBox} from 'react-native';
-YellowBox.ignoreWarnings(['']);
+LogBox.ignoreAllLogs(); // Ignore all log notifications
 class App extends Component {
   // constructor(properties) {
   //   super(properties);
