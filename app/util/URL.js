@@ -14,10 +14,9 @@ export const serverName = 'Dev Server';
 // export const S3URL =
 //   'http://110.44.126.145:9090/SamyakApp_Stage/App_Config/Stage_Patient/config.json';
 
-// export const S3URL =
-// 'https://product.sukraa.in/MobileApp/App_Config/Stage_Patient/config.json';  
+export const S3URL ='https://product.sukraa.in/MobileApp/App_Config/Stage_Patient/config.json';  
 
-export const S3URL = 'https://secure.diagnofirm.co.bw/MobileApp/App_Config/Live_Patient/config.json';
+// export const S3URL = 'https://secure.diagnofirm.co.bw/MobileApp/App_Config/Live_Patient/config.json';
 
   
 
