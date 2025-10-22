@@ -35,6 +35,7 @@ import {TouchableOpacity} from 'react-native';
 import ButtonBack from '../common/ButtonBack';
 // import RNFetchBlob from 'rn-fetch-blob';
 import RNFetchBlob from 'react-native-blob-util';
+import RNFS from 'react-native-fs';
 import Share from 'react-native-share';
 import { pdfReportStyles as styles } from '../../styles';
 import { nativationPop } from '../../rootNavigation';
@@ -164,25 +165,42 @@ export default class PdfReport extends Component {
     }
   }
   _onShareClick = async () => {
-    let fileUrl = this.props?.route?.params.pdfURL;
-    let filePath = null;
-    let file_url_length = fileUrl.length;
-    const configOptions = {fileCache: true};
-    RNFetchBlob.config(configOptions)
-      .fetch('GET', fileUrl)
-      .then(resp => {
-        filePath = resp.path();
-        return resp.readFile('base64');
-      })
-      .then(async base64Data => {
-        base64Data = 'data:application/pdf;base64,' + base64Data;
+    try {
+      const fileUrl = this.props?.route?.params.pdfURL;
+      const fileName = `temp_share_${Date.now()}.pdf`;
+      const tempFilePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      
+      // Download file to cache directory for sharing
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: fileUrl,
+        toFile: tempFilePath,
+        background: false,
+      }).promise;
+      
+      if (downloadResult.statusCode === 200) {
+        // Read file as base64 for sharing
+        const base64Data = await RNFS.readFile(tempFilePath, 'base64');
+        const shareData = 'data:application/pdf;base64,' + base64Data;
+        
         await Share.open({
-          url: base64Data,
+          url: shareData,
           message: this.props?.route?.params.Pt_Name,
-          title: 'ShareVia',
+          title: 'Share Report',
         });
-        await RNFS.unlink(filePath);
-      });
+        
+        // Clean up temporary file
+        await RNFS.unlink(tempFilePath);
+      } else {
+        throw new Error(`Failed to download file for sharing: ${downloadResult.statusCode}`);
+      }
+    } catch (error) {
+      console.log('Share error:', error);
+      Alert.alert(
+        'Share Failed',
+        'Unable to share the file. Please try again.',
+        [{text: 'OK'}]
+      );
+    }
   };
   _onDownloadClick = () => {
     Alert.alert(
@@ -235,26 +253,41 @@ export default class PdfReport extends Component {
   };
 
   _downloadFiles = async () => {
-    const {config, fs} = RNFetchBlob;
-    let PictureDir = fs.dirs.PictureDir;
-    let date = new Date();
-    let options = {
-      fileCache: true,
-      addAndroidDownloads: {
-        //Related to the Android only
-        useDownloadManager: true,
-        notification: true,
-        path: PictureDir + '/' + this.props?.route?.params.Pt_Name,
-        description: 'Invoice Report Download',
-      },
-    };
-    config(options)
-      .fetch('GET', this.props?.route?.params.pdfURL)
-      .then(res => {
-        //Showing alert after successful downloading
-        console.log('res -> ', JSON.stringify(res));
-        alert('File Downloaded Successfully.');
-      });
+    try {
+      const fileName = `${this.props?.route?.params.Pt_Name}_${Date.now()}.pdf`;
+      const downloadDest = `${RNFS.DownloadDirectoryPath}/${fileName}`;
+      
+      console.log('Downloading to:', downloadDest);
+      
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: this.props?.route?.params.pdfURL,
+        toFile: downloadDest,
+        background: false, // Don't use background download to avoid receiver issues
+        discretionary: false,
+        progress: (res) => {
+          const progress = (res.bytesWritten / res.contentLength) * 100;
+          console.log('Download progress:', progress.toFixed(2) + '%');
+        }
+      }).promise;
+      
+      if (downloadResult.statusCode === 200) {
+        console.log('Download completed successfully:', downloadDest);
+        Alert.alert(
+          'Download Complete',
+          `File saved successfully to Downloads folder:\n${fileName}`,
+          [{text: 'OK'}]
+        );
+      } else {
+        throw new Error(`Download failed with status code: ${downloadResult.statusCode}`);
+      }
+    } catch (error) {
+      console.log('Download error:', error);
+      Alert.alert(
+        'Download Failed',
+        'Unable to download the file. Please check your internet connection and try again.',
+        [{text: 'OK'}]
+      );
+    }
   };
 }
 

@@ -22,7 +22,6 @@ import {
   Platform,
   BackHandler,
 } from 'react-native';
-import RNExitApp from 'react-native-exit-app';
 import PropTypes from 'prop-types';
 import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
@@ -457,13 +456,7 @@ class SplashScreen extends Component {
         {
           text: 'EXIT',
           onPress: () => {
-            if (Platform.OS === 'android') {
-              BackHandler.exitApp();
-              BackHandler.exitApp();
-            } else {
-              RNExitApp.exitApp();
-              RNExitApp.exitApp();
-            }
+            BackHandler.exitApp();
           },
           style: 'cancel',
         },
@@ -582,11 +575,7 @@ class SplashScreen extends Component {
         {
           text: 'Ok',
           onPress: () => {
-            if (Platform.OS === 'android') {
-              BackHandler.exitApp();
-            } else {
-              RNExitApp.exitApp();
-            }
+            BackHandler.exitApp();
           },
         },
       ],

@@ -24,7 +24,7 @@ import {
   Alert,
 } from 'react-native';
 
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import LoadingScreen from '../common/LoadingScreen';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
@@ -246,6 +246,9 @@ class NotificationScreen extends Component {
         </View>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
+
         >
           <Text style={styles.modalContentView}>
             {this.state.selectedModalItem.Notify_Message}

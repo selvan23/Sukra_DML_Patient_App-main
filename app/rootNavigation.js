@@ -2,13 +2,14 @@ import { StackActions, createNavigationContainerRef } from '@react-navigation/na
 
 const navigationRef = createNavigationContainerRef();
 
-const navigate = (name, params) => {
+const navigate = (name, params = {}) => {
     if (navigationRef.isReady()) {
         navigationRef.navigate(name, params);
     }
 };
 
 const navigationReplace = (name, params = {}) => {
+    console.log('navigationReplace called with:', name, params,navigationRef);
     if (navigationRef.isReady()) {
         navigationRef.dispatch(
             StackActions.replace(name, params)

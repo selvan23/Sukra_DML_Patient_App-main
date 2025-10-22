@@ -21,7 +21,7 @@ import BookDetails from '../payment/BookDetails';
 import ButtonHome from '../common/ButtonHome';
 import Constants from '../../util/Constants';
 import LabHeader from '../lab_test/LabTestHeader';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 // import { Actions } from 'react-native-router-flux';
 import SummaryRow from '../lab_test/SummaryRow';
 import PropTypes from 'prop-types';
@@ -106,7 +106,10 @@ class CashPaymentSuccess extends Component {
     return (
       <View style={styles.mainContainer}>
         <LabHeader selectValue={4} />
-        <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'}>
+        <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
+        >
           <View style={styles.bodyContainer}>
             <View style={styles.successView}>
               <Image

@@ -30,6 +30,7 @@
         <activity
             android:name="com.onesignal.NotificationOpenedActivityHMS"
             android:exported="false"
+            tools:replace="android:exported"
         />
         <activity
             android:name="com.onesignal.GcmBroadcastReceiver"

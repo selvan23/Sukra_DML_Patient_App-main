@@ -21,7 +21,7 @@ import { checkNetworkConnection } from '../../actions/NetworkAction';
 import Loading from '../common/Loading';
 import LoadingScreen from '../common/LoadingScreen';
 import Constants from '../../util/Constants';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import Utility from '../../util/Utility';
 // import { Actions } from 'react-native-router-flux';
 import LabTestTabs from './LabTestTabs';
@@ -116,7 +116,7 @@ class LabTestScreen extends Component {
   }
 
   componentDidMount() {
-    console.log('cart array props', this.props.cartArray);
+    console.log('cart array props', this.props.cartArray,arrGuarntorRefererDetails);
     let selectedCardItems = this.props.cartArray || [];
     const selectedTestPackageCartItems = selectedCardItems.filter(data => data.Service_Type === 'T');
     const selectedSpecialPackageCartItems = selectedCardItems.filter(data => data.Service_Type === 'P');
@@ -557,6 +557,8 @@ class LabTestScreen extends Component {
     return (
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps={'handled'}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
       >
         {this.props.cartArray.length > 0 ? (
           <View style={{ marginBottom: 20, marginHorizontal: 5 }}>

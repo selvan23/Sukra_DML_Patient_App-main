@@ -47,7 +47,7 @@ import * as ImagePicker from 'react-native-image-picker';
 import DeviceInfo from 'react-native-device-info';
 import Permissions from 'react-native-permissions';
 import ButtonBack from '../common/ButtonBack';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { nativationPop, navigate } from '../../rootNavigation';
 
 const deviceWidth = Dimensions.get('window').width;
@@ -126,15 +126,15 @@ class ProfileScreen extends Component {
     if (prevProps.profileDetails !== this.props.profileDetails) {
       this.setState({
         // name: this.props.profileDetails.Name,
-        firstName: this.props.profileDetails.First_Name,
-        middleName: this.props.profileDetails.Middle_Name,
-        surName: this.props.profileDetails.Sur_Name,
-        dob: moment(this.props.profileDetails.User_DOB, 'YYYY/MM/DD').format(
+        firstName: this.props.profileDetails?.First_Name,
+        middleName: this.props.profileDetails?.Middle_Name,
+        surName: this.props.profileDetails?.Sur_Name,
+        dob: moment(this.props.profileDetails?.User_DOB, 'YYYY/MM/DD').format(
           'DD/MM/YYYY',
         ),
-        email: this.props.profileDetails.User_Email_Id,
-        phoneNumber: this.props.profileDetails.User_Mobile_No,
-        gender: this.props.profileDetails.User_Gender,
+        email: this.props.profileDetails?.User_Email_Id,
+        phoneNumber: this.props.profileDetails?.User_Mobile_No,
+        gender: this.props.profileDetails?.User_Gender,
         userImageUrl: this.props.profileDetails.User_Image_URL,
       });
       ProfileName = this.props.profileDetails.Name;
@@ -667,13 +667,13 @@ class ProfileScreen extends Component {
                 this.setState({
                   isEditable: !isEditable,
                   // name: this.props.profileDetails.Name,
-                  firstName: this.props.profileDetails.First_Name,
-                  middleName: this.props.profileDetails.Middle_Name,
-                  surName: this.props.profileDetails.Sur_Name,
-                  email: this.props.profileDetails.User_Email_Id,
-                  userImageUrl: this.props.profileDetails.User_Image_URL,
+                  firstName: this.props.profileDetails?.First_Name,
+                  middleName: this.props.profileDetails?.Middle_Name,
+                  surName: this.props.profileDetails?.Sur_Name,
+                  email: this.props.profileDetails?.User_Email_Id,
+                  userImageUrl: this.props.profileDetails?.User_Image_URL,
                   dob: moment(
-                    this.props.profileDetails.User_DOB,
+                    this.props.profileDetails?.User_DOB,
                     'YYYY/MM/DD',
                   ).format('DD/MM/YYYY'),
                 });

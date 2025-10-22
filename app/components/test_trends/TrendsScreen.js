@@ -37,7 +37,7 @@ import {
 } from '../../actions/TestTrendsAction';
 import LoadingScreen from '../common/LoadingScreen';
 import Loading from '../common/Loading';
-// import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+// import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Grid} from 'react-native-svg-charts';
 import {jsxNamespacedName} from '../../../node_modules/@babel/types';

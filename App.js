@@ -11,6 +11,7 @@
 
 import React, {Component} from 'react';
 import {Provider} from 'react-redux';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import Store from './app/store';
 import RouteNavigator from './app/index';
 import {KEY} from './app/util/Constants';
@@ -58,9 +59,11 @@ class App extends Component {
 
   render() {
     return (
-      <Provider store={Store}>
-        <RouteNavigator />
-      </Provider>
+      <GestureHandlerRootView style={{flex: 1}}>
+        <Provider store={Store}>
+          <RouteNavigator />
+        </Provider>
+      </GestureHandlerRootView>
     );
   }
 }

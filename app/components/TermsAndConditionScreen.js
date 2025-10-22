@@ -26,7 +26,7 @@ import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import ButtonBack from './common/ButtonBack';
 // import {Actions} from 'react-native-router-flux';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
 import {callTermsAndConditionInfo} from '../actions/TermsAndConditionAction';
@@ -120,7 +120,9 @@ class TermsAndConditionScreen extends Component {
     return (
       <View style={styles.container}>
         <KeyboardAwareScrollView
-          keyboardShouldPersistTaps={'handled'}
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
         >
           {/* {this._renderMainLogo()} */}
           {/* <Text

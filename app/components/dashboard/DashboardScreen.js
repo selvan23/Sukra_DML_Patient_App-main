@@ -29,7 +29,7 @@ import Utility from '../../util/Utility';
 import CardView from 'react-native-cardview';
 import {Avatar, Card} from 'react-native-elements';
 import Spinner from 'react-native-spinkit';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 // import {Actions} from 'react-native-router-flux';
 import {getNotificationCount} from '../../actions/NotificationActions';
 

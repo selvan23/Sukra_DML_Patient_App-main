@@ -22,7 +22,7 @@ import Utility from '../../util/Utility';
 import LinearGradient from 'react-native-linear-gradient';
 // import {Actions} from 'react-native-router-flux';
 import PropTypes from 'prop-types';
-import Clipboard from '@react-native-community/clipboard';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { navigate } from '../../rootNavigation';
 
 const deviceHeight = Utility.isiPhoneX()

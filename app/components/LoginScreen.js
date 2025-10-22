@@ -11,8 +11,9 @@ import {
   View,
   ImageBackground,
   Platform,
+  BackHandler,
 } from 'react-native';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import PropTypes from 'prop-types';
@@ -20,6 +21,7 @@ import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
 import LoadingScreen from './common/LoadingScreen';
 import {loginOnSubmit} from '../actions/LoginAction';
+import { withNavigationFocus } from '@react-navigation/native';
 import {
   setFirmName,
   setFirmNo,
@@ -48,6 +50,7 @@ class LoginScreen extends Component {
       passwordToggle: false,
     };
   }
+   backPressCount = 0;
 
   static propTypes = {
     isNetworkConnectivityAvailable: PropTypes.bool,
@@ -60,9 +63,49 @@ class LoginScreen extends Component {
     setMobileNo: PropTypes.func,
   };
 
+
+  componentDidMount() {
+    // console.log('Adding back handler in LoginScreen');
+    console.log('isFocused LoginScreen:', this.props.isFocused);
+    this.backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      this.handleBackButton
+    );
+  }
+
+  componentWillUnmount() {
+    console.log('Removing back handler in LoginScreen');
+    if (this.backHandler) this.backHandler.remove();
+  }
+
+  handleBackButton = () => {
+    const { isFocused, navigation } = this.props;
+    console.log('isFocused LoginScreen:', isFocused);
+    if (isFocused()) {
+      // User is on Login screen (root)
+      if (this.backPressCount === 0) {
+        this.backPressCount += 1;
+        ToastAndroid.show('Tap once again to exit', ToastAndroid.SHORT);
+
+        setTimeout(() => {
+          this.backPressCount = 0;
+        }, 2000);
+
+      } else {
+        BackHandler.exitApp();
+      }
+      return true; // Handled
+    }
+
+    // Let React Navigation handle back on other screens
+    return false;
+  };
+
   render() {
     return this._renderScreens();
   }
+
+
 
   _renderScreens = () => {
     if (this.props.isLoginLoading) {
@@ -76,6 +119,8 @@ class LoginScreen extends Component {
       <SafeAreaView style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>
@@ -181,7 +226,7 @@ class LoginScreen extends Component {
                 {`Version: ${DeviceInfo.getVersion()}`}
                 {/* {`Version: ${DeviceInfo.getVersion()}(${DeviceInfo.getBuildNumber()})`} */}
               </Text>
-              <Text style={styles.version}>Powered by SUKRAA</Text>
+              <Text style={styles.version}>Powered by SUKRAAaa</Text>
             </View>
 
             <TouchableOpacity
@@ -316,7 +361,9 @@ class LoginScreen extends Component {
   _navigateRegistrationScreen() {
     // if (Actions.currentScene === currentScene) {
       // Actions.RegisterScreen();
-      navigate('RegisterScreen');
+      // navigate('RegisterScreen');
+      this.props.navigation.navigate('RegisterScreen');
+
     // }
   }
 }

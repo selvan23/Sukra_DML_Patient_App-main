@@ -26,13 +26,13 @@ import Utility from '../../util/Utility';
 import {Dropdown} from 'react-native-material-dropdown-v2';
 // import DatePicker from 'react-native-datepicker';
 // import DatePicker from '@react-native-community/datetimepicker';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 // import {checkMultiple, PERMISSIONS} from 'react-native-permissions';
 import DeviceInfo from 'react-native-device-info';
 import Permissions from 'react-native-permissions';
 import LabTestScreen from '../lab_test/LabTestScreen';
 import LoadingScreen from '../common/LoadingScreen';
-import DocumentPicker from 'react-native-document-picker';
+import {DocumentPickerUtil, isCancel, pickSingle} from '@react-native-documents/picker';
 // import {AsyncStorage} from 'react-native';
 // import RNFetchBlob from 'rn-fetch-blob';
 import RNFetchBlob from 'react-native-blob-util';
@@ -107,8 +107,8 @@ class UploadPrescriptionScreen extends Component {
   _chooseDocumented = async function() {
     this.setState({isUploading: true});
     try {
-      const res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+      const res = await pickSingle({
+        type: [DocumentPickerUtil.images(), DocumentPickerUtil.pdf()],
       });
       console.log('res Documents', res);
       if (
@@ -225,7 +225,7 @@ class UploadPrescriptionScreen extends Component {
         );
       }
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
+      if (isCancel(err)) {
         this.setState({isUploading: false});
       } else {
         throw err;
@@ -589,6 +589,8 @@ class UploadPrescriptionScreen extends Component {
     return (
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps={'handled'}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{flexGrow: 1}}
         style={[styles.mainContainer, {paddingHorizontal: 25}]}>
         <View
           style={{

@@ -84,6 +84,7 @@ class OfferScreen extends Component {
   }
 
   componentDidMount() {
+
     //     {"Service_Type": "P", "Client_Type" : "G", "Ref_Type" : "G", "Ref_Code" : "000321", "Coverage_Percent" : 90
     // }
     if (this.props.arrGuarntorRefererDetails.length > 0) {

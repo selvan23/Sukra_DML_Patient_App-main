@@ -22,7 +22,7 @@ import {
 import Constants from '../../util/Constants';
 import ButtonNext from '../common/ButtonNext';
 import ButtonBack from '../common/ButtonBack';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import LabHeader from '../lab_test/LabTestHeader';
 import SummaryRow from '../lab_test/SummaryRow';
 // import { Actions } from 'react-native-router-flux';
@@ -368,6 +368,8 @@ class LabTestPaymentDetails extends Component {
         <LabHeader selectValue={4} />
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1 }}
         >
           <View style={styles.subContainer}>
             <Text style={styles.headerText}>Booking Details </Text>
@@ -1103,10 +1105,10 @@ class LabTestPaymentDetails extends Component {
                   // "bookingNo": parseInt(Math.random() * 1000000),
                   "billAmount": patientDue,
                   "productInfo": projectInfo.join(','),
-                  "firstName": this.props.profileDetails.First_Name,
-                  "surName": this.props.profileDetails.Sur_Name,
+                  "firstName": this.props.profileDetails?.First_Name,
+                  "surName": this.props.profileDetails?.Sur_Name,
                   "phoneNo": this.props.selectedLoginMobileNo,
-                  "email": this.props.profileDetails.User_Email_Id
+                  "email": this.props.profileDetails?.User_Email_Id
                 }
                 if (patientDue !== 0) {
                   // return;

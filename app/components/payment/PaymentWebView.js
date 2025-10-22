@@ -51,10 +51,12 @@ class PaymentWebView extends Component {
       orderData: params.orderData,
       postBodyData: params.postBodyData,
     };
+    this.backHandlerSubscription = null;
   }
 
   componentWillMount() {
-    BackHandler.addEventListener('hardwareBackPress', this.handleBackPress);
+    // Disabled individual BackHandler to use global navigation handler
+    // this.backHandlerSubscription = BackHandler.addEventListener('hardwareBackPress', this.handleBackPress);
     // this.calculateAmount();
   }
 
@@ -98,7 +100,9 @@ class PaymentWebView extends Component {
   };
 
   componentWillUnmount() {
-    BackHandler.removeEventListener('hardwareBackPress', this.handleBackPress);
+    if (this.backHandlerSubscription) {
+      this.backHandlerSubscription.remove();
+    }
   }
 
   // render Payment Webview Screen

@@ -24,6 +24,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
+  BackHandler,
 } from 'react-native';
 import LoadingScreen from '../common/LoadingScreen';
 import Utility from '../../util/Utility';
@@ -33,7 +34,7 @@ import RatingsView from './RatingsView';
 import RatingServiceView from './RatingServiceView';
 import PostReviews from './PostReviews';
 import ScanBarcodeView from './ScanBarcodeView';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import ButtonBack from '../common/ButtonBack';
 // import { Actions } from 'react-native-router-flux';
 import BookingSummaryRow from './BookingSummaryRow';
@@ -79,6 +80,10 @@ class BookingDetailsScreen extends Component {
     super(props);
     console.log('bookingdetailsscreen ', this.props);
     const routeParams = this.props.route.params;
+    
+    // Bind the handleBackPress method
+    this.handleBackPress = this.handleBackPress.bind(this);
+    
     this.state = {
       //from booking list - Start
       UserName: routeParams.UserName,
@@ -101,6 +106,49 @@ class BookingDetailsScreen extends Component {
     //Setting Title
     this.props.setClearLoading();
     const routeParams = this.props.route.params;
+    console.log('bookingdetailsscreen didmount ', routeParams);
+    
+    // Add focus and blur listeners
+    this.focusListener = this.props.navigation.addListener('focus', () => {
+      console.log('Screen focused - NOT adding BackHandler listener (using global handler)');
+      // Disabled individual BackHandler to use global navigation handler
+      // // Remove existing handler first to avoid duplicates
+      // if (this.backHandler) {
+      //   this.backHandler.remove();
+      //   this.backHandler = null;
+      // }
+      // // Add with timeout to ensure priority
+      // setTimeout(() => {
+      //   this.backHandler = BackHandler.addEventListener('hardwareBackPress', this.handleBackPress);
+      //   console.log('BackHandler listener added on focus with timeout:', this.backHandler);
+      // }, 50);
+    });
+
+    this.blurListener = this.props.navigation.addListener('blur', () => {
+      console.log('Screen blurred - NOT removing BackHandler listener (using global handler)');
+      // Disabled individual BackHandler cleanup to use global navigation handler
+      // if (this.backHandler) {
+      //   this.backHandler.remove();
+      //   this.backHandler = null;
+      // }
+    });
+
+
+    
+    // Add BackHandler listener immediately with priority
+    console.log('Adding BackHandler listener immediately...');
+    
+    // Remove any existing handlers first
+    if (this.backHandler) {
+      console.log('Removing existing BackHandler before adding new one...');
+      this.backHandler.remove();
+    }
+    
+    // Disabled individual BackHandler - using global handler instead
+    // setTimeout(() => {
+    //   this.backHandler = BackHandler.addEventListener('hardwareBackPress', this.handleBackPress);
+    //   console.log('BackHandler listener added with timeout:', this.backHandler);
+    // }, 100);
 
     if (routeParams.isFromNotification) {
       this.props.navigation.setParams({
@@ -158,6 +206,78 @@ class BookingDetailsScreen extends Component {
     }
   }
 
+  componentWillUnmount() {
+    // this.cleanup();
+    console.log('BookingDetailsScreen componentWillUnmount called');
+    
+    // Remove navigation listeners
+    if (this.focusListener) {
+      console.log('Removing focus listener...');
+      this.focusListener();
+    }
+    if (this.blurListener) {
+      console.log('Removing blur listener...');
+      this.blurListener();
+    }
+
+    
+    // Remove BackHandler listener
+    if (this.backHandler) {
+      console.log('Removing BackHandler listener...');
+      this.backHandler.remove();
+      this.backHandler = null;
+    }
+  }
+
+  // Test function to manually trigger back handler
+  testBackHandler = () => {
+    console.log('🧪 Manual test of back handler');
+    this.handleBackPress();
+  }
+
+  handleBackPress = () => {
+    console.log('🔴 PHYSICAL BACK BUTTON PRESSED!');
+    console.log('🔴 BackHandler event captured successfully!');
+    
+    Alert.alert(
+      'Hold on!',
+      'Are you sure you want to go back?',
+      [
+        {
+          text: 'Cancel',
+          onPress: () => {
+            console.log('🟡 User cancelled back navigation');
+            // Do nothing - stay on current screen
+          },
+          style: 'cancel',
+        },
+        {
+          text: 'Yes',
+          onPress: () => {
+            console.log('🟢 User confirmed back navigation');
+            // Navigate back to previous screen
+            try {
+              if (this.props.navigation && this.props.navigation.goBack) {
+                console.log('🟢 Using navigation.goBack()');
+                this.props.navigation.goBack();
+              } else if (nativationPop) {
+                console.log('🟢 Using nativationPop()');
+                nativationPop();
+              } else {
+                console.log('🔴 No navigation method available');
+              }
+            } catch (error) {
+              console.log('🔴 Navigation error:', error);
+            }
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+    
+    return true; // IMPORTANT: This prevents the default back action
+  };
+
   render() {
     return this._renderScreens();
   }
@@ -185,6 +305,8 @@ class BookingDetailsScreen extends Component {
           {this._renderBranchName()}
           <KeyboardAwareScrollView
             keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
             style={styles.mainContainer}>
             {this._renderBookingIDView()}
             {this._renderNameAddressView()}
@@ -209,6 +331,7 @@ class BookingDetailsScreen extends Component {
       return (
         <View style={styles.noDataView}>
           <Text style={styles.noDataTv}>No Data Available</Text>
+          
         </View>
       );
     }
@@ -337,7 +460,7 @@ class BookingDetailsScreen extends Component {
           {this.props.bookingDetailData.Booking_Type_Desc !== 'Direct Visit' ? (
             <>
               <Text style={[styles.bookingIdText, {marginTop: 5}]}>
-                Booking ID: {this.props.bookingDetailData.Booking_No}
+                Booking ID12345: {this.props.bookingDetailData.Booking_No}
               </Text>
               <View>{this._renderSampleId()}</View>
             </>
@@ -375,7 +498,7 @@ class BookingDetailsScreen extends Component {
       return (
         <Text style={[styles.bookingIdText, {paddingVertical: 5}]}>
           {/* Sample ID: {this.props.bookingDetailData.SID_No} */}
-          Sample ID: {`${firmNo}${year}${sid}`}
+          Sample ID:12345 {`${firmNo}${year}${sid}`}
         </Text>
       );
     } else {

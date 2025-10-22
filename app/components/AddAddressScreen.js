@@ -24,7 +24,7 @@ import Utility from '../util/Utility';
 // import { Actions } from 'react-native-router-flux';
 // import { Dropdown } from 'react-native-material-dropdown-v2';
 import { Dropdown } from 'react-native-element-dropdown';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import PropTypes from 'prop-types';
 import {
   invokeSubmitAddress,
@@ -581,6 +581,8 @@ class AddUsersScreen extends Component {
       <View style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
         >
           <View
             style={{

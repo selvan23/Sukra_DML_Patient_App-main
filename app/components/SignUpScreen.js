@@ -28,7 +28,7 @@ import {connect} from 'react-redux';
 import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import Spinner from 'react-native-spinkit';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import CardView from 'react-native-cardview';
 // import {Actions} from 'react-native-router-flux';
 
@@ -282,7 +282,9 @@ class SignUpScreen extends Component {
         }
 
         <KeyboardAwareScrollView
-          keyboardShouldPersistTaps={'handled'}
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
         >
           <View style={{padding: deviceHeight * (1 / 35)}}>
             <CardView cardElevation={4} cardMaxElevation={4} cornerRadius={10}>

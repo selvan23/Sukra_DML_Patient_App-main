@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import GestureRecognizer, {swipeDirections} from 'react-native-swipe-gestures';
 
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Constants, {ACTIONS} from '../util/Constants';
 import Utility from '../util/Utility';
 import PropTypes from 'prop-types';
@@ -47,9 +47,18 @@ class VerificationScreen extends Component {
       isResetPassword: this.props?.route?.params?.isResetPassword,
       isOTPGenerated: this.props?.route?.params?.isResetPassword === true ? false : true,
     };
+    this.backHandlerSubscription = null;
   }
 
   async componentDidMount() {
+    // Disabled individual BackHandler - using global handler instead
+    // if (Platform.OS === 'android') {
+    //   this.backHandlerSubscription = BackHandler.addEventListener(
+    //     'hardwareBackPress',
+    //     this.onHandleBackButton,
+    //   );
+    // }
+    
     if (this.state.isResetPassword) {
     } else {
       //Mobile Number
@@ -82,7 +91,9 @@ class VerificationScreen extends Component {
     return (
       <SafeAreaView style={styles.mainContainer}>
         <KeyboardAwareScrollView
-          keyboardShouldPersistTaps={'handled'}
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>
@@ -139,6 +150,8 @@ class VerificationScreen extends Component {
       <SafeAreaView style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>
@@ -208,14 +221,6 @@ class VerificationScreen extends Component {
 
   _renderOtpView = () => {
     if (this.state.isOTPGenerated) {
-      {
-        Platform.OS === 'android'
-          ? BackHandler.addEventListener(
-              'hardwareBackPress',
-              this.onHandleBackButton,
-            )
-          : null;
-      }
       return (
         <View>
           <Text style={styles.placeholder}>Enter OTP</Text>
@@ -249,10 +254,9 @@ class VerificationScreen extends Component {
     return true;
   };
   componentWillUnmount() {
-    BackHandler.removeEventListener(
-      'hardwareBackPress',
-      this.onHandleBackButton,
-    );
+    if (this.backHandlerSubscription) {
+      this.backHandlerSubscription.remove();
+    }
   }
 
   _renderButtonView = () => {
@@ -317,6 +321,7 @@ class VerificationScreen extends Component {
   }
 
   _submitButtonClick() {
+    console.log('OTP', this.state.otp);
     this.props.verifyOTPSubmit(this.state.phoneNumber, this.state.otp);
   }
   parseQuery(queryString) {

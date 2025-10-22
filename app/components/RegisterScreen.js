@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import {
+  BackHandler,
   Dimensions,
   Image,
   Platform,
@@ -11,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import PropTypes from 'prop-types';
@@ -95,6 +96,10 @@ class RegisterScreen extends Component {
       <SafeAreaView style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
+          enableOnAndroid={true}
+          extraScrollHeight={20}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>

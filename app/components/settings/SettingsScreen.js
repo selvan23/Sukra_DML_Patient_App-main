@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
 // import {Actions} from 'react-native-router-flux';
@@ -115,7 +115,10 @@ class SettingsScreen extends Component {
 
     return (
       <View style={styles.container}>
-        <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'}>
+        <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'} 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
+        >
           <TouchableOpacity
             style={[styles.subContainer, {marginTop: 15}]}
             onPress={() => {

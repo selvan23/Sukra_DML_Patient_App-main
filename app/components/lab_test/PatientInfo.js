@@ -36,7 +36,7 @@ import ButtonBack from '../common/ButtonBack';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icon from 'react-native-vector-icons/FontAwesome';
 
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
@@ -154,6 +154,7 @@ class PatientInfo extends Component {
   }
 
   componentDidMount() {
+    console.log('PatientInfo componentDidMount',this.props,this.state);
     this.willFocusSubscription = this.props.navigation.addListener(
       'focus',
       () => {
@@ -318,7 +319,7 @@ class PatientInfo extends Component {
   }
 
   refererPhysicansList = ({ item }) => {
-    let name = `${item.First_Name} ${item.Middle_Name} ${item.Sur_Name}`;
+    let name = `${item.First_Name} ${item.Middle_Name} ${item?.Sur_Name}`;
     return <TouchableOpacity
       onPress={() => {
         Keyboard.dismiss();
@@ -598,6 +599,8 @@ class PatientInfo extends Component {
       <KeyboardAwareScrollView
         style={styles.mainView}
         keyboardShouldPersistTaps={'handled'}
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsHorizontalScrollIndicator={false}
         >
         <LabTestHeader selectValue={1} />
         <View style={styles.titleView}>

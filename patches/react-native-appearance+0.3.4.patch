@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-appearance/android/build.gradle b/node_modules/react-native-appearance/android/build.gradle
-index 57d3f80..5e84bf3 100644
+index 57d3f80..01516d8 100644
 --- a/node_modules/react-native-appearance/android/build.gradle
 +++ b/node_modules/react-native-appearance/android/build.gradle
 @@ -20,7 +20,7 @@ buildscript {
@@ -11,7 +11,13 @@ index 57d3f80..5e84bf3 100644
  
  // Matches values in recent template from React Native 0.59 / 0.60
  // https://github.com/facebook/react-native/blob/0.59-stable/template/android/build.gradle#L5-L9
-@@ -104,12 +104,14 @@ afterEvaluate { project ->
+@@ -99,17 +99,19 @@ afterEvaluate { project ->
+     task androidJavadoc(type: Javadoc) {
+         source = android.sourceSets.main.java.srcDirs
+         classpath += files(android.bootClasspath)
+-        classpath += files(project.getConfigurations().getByName('compile').asList())
++        // classpath += files(project.getConfigurations().getByName('compile').asList())
+         include '**/*.java'
      }
  
      task androidJavadocJar(type: Jar, dependsOn: androidJavadoc) {

@@ -13,7 +13,7 @@ import {
   Platform,
   FlatList,
 } from 'react-native';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import PropTypes from 'prop-types';
@@ -108,6 +108,8 @@ class SetPasswordScreen extends Component {
       <SafeAreaView style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>

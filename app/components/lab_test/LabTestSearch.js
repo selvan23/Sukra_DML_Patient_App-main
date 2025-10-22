@@ -22,7 +22,7 @@ import {
 } from 'react-native';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 // import {Actions} from 'react-native-router-flux';
 import PropTypes from 'prop-types';
 import {bindActionCreators} from 'redux';
@@ -82,7 +82,7 @@ class LabTestSearch extends Component {
   }
 
   componentDidMount() {
-    console.log("did mount");
+    console.log("did mount",this.state);
     console.log(this.props.arrGuarntorRefererDetails);
     if (this.props.arrGuarntorRefererDetails.length > 0) {
       console.log("props");
@@ -148,6 +148,8 @@ class LabTestSearch extends Component {
       return (
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
         >
           {this.props.searchResponseArray.length > 0 ? (
             <View style={{marginBottom: 10}}>
@@ -246,6 +248,8 @@ class LabTestSearch extends Component {
     return (
       <KeyboardAwareScrollView
         keyboardShouldPersistTaps={'handled'}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{flexGrow: 1}}
       >
         {this.props.cartArray.length > 0 ? (
           <View style={{marginBottom: 20, marginHorizontal: 5}}>

@@ -19,7 +19,7 @@ import {
 } from 'react-native';
 import SummaryRow from '../lab_test/SummaryRow';
 import Constants from '../../util/Constants';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import BookDetails from './BookDetails';
 import ButtonHome from '../common/ButtonHome';
 import QRCode from 'react-native-qrcode-svg';

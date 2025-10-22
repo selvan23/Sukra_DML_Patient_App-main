@@ -28,7 +28,7 @@ import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import Spinner from 'react-native-spinkit';
 import DeviceInfo from 'react-native-device-info';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 // import {Actions} from 'react-native-router-flux';
 import {loginButtonSubmit} from '../actions/SignInAction';
 
@@ -156,6 +156,8 @@ class SignInScreen extends Component {
         <View style={styles.container}>
           <KeyboardAwareScrollView
             keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
           >
             <View
               style={{

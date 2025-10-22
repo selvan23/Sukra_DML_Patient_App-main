@@ -374,7 +374,7 @@ class BookRow extends Component {
       // "bookingNo": parseInt(Math.random() * 1000000),
       "billAmount": rowDataJson.Patient_Due,
       "productInfo": rowDataJson.Booking_No,
-      "firstName": this.props.profileDetails.First_Name,
+      "firstName": this.props.profileDetails?.First_Name,
       "surName": this.props.profileDetails.Sur_Name,
       "phoneNo": this.props.selectedLoginMobileNo,
       "email": this.props.profileDetails.User_Email_Id

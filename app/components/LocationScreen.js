@@ -25,7 +25,7 @@ import Utility from '../util/Utility';
 import MapView, { Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 // import {Actions} from 'react-native-router-flux';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Geocoder from 'react-native-geocoding';
 import RNAndroidLocationEnabler, { promptForEnableLocationIfNeeded } from 'react-native-android-location-enabler';
 import store from '../store';
@@ -97,7 +97,7 @@ class LocationScreen extends Component {
     //Initialize Geo Code Api
     console.log('Latttt and Land ', this.props?.route?.params?.lat + ' ' + this.props?.route?.params?.lng);
     if (store.getState().deviceState.isNetworkConnectivityAvailable) {
-      Geocoder.init('AIzaSyCR_Jh0VwkkEprAsYZb-g0FFTzpcNff_5c', {
+      Geocoder.init('AIzaSyB8y-N2RY-L2CxUEVppb2D8L8YxDi1xHUA', {
         language: 'en',
       });
       if (this.props?.route?.params?.lat !== '' && this.props?.route?.params?.lng !== '') {
@@ -230,14 +230,17 @@ class LocationScreen extends Component {
         });
       }, 1000);
 
+      // fetch(
+      //   'https://maps.googleapis.com/maps/api/geocode/json?address=' +
+      //     lat +
+      //     ',' +
+      //     lng +
+      //     '&key=' +
+      //     'AIzaSyCR_Jh0VwkkEprAsYZb-g0FFTzpcNff_5c',
+      // )
       fetch(
-        'https://maps.googleapis.com/maps/api/geocode/json?address=' +
-          lat +
-          ',' +
-          lng +
-          '&key=' +
-          'AIzaSyCR_Jh0VwkkEprAsYZb-g0FFTzpcNff_5c',
-      )
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=AIzaSyB8y-N2RY-L2CxUEVppb2D8L8YxDi1xHUA`
+       )
         .then(response => response.json())
         .then(responseJson => {
           console.log(
@@ -548,6 +551,8 @@ class LocationScreen extends Component {
     return (
       <View style={styles.container}>
         <KeyboardAwareScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{flexGrow: 1}}
           keyboardShouldPersistTaps={'handled'}
         >
           <View

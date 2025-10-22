@@ -30,7 +30,7 @@ import Utility from '../util/Utility';
 // import DatePicker from 'react-native-datepicker';
 // import DatePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import DatePicker from 'react-native-date-picker';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scrollview';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { connect } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoadingScreen from './common/LoadingScreen';
@@ -91,7 +91,6 @@ class AddUsersScreen extends Component {
     const month = currentDate.getMonth() >= 9 ? currentDate.getMonth() + 1 : `0${currentDate.getMonth() + 1}`;
     const formattedDate = `${date}/${month}/${currentDate.getFullYear()}`;
     console.log("add user screen props:", props);
-    this.props.setSelectedUserGuraantorRefList("");
     let isFromAdd = true;
     if (this.props?.isFromAdd) {
       isFromAdd = this.props?.isFromAdd;
@@ -196,6 +195,9 @@ class AddUsersScreen extends Component {
   }
 
   componentDidMount() {
+    // Clear any previous guarantor ref list data
+    this.props.setSelectedUserGuraantorRefList("");
+    
     if (store.getState().deviceState.isNetworkConnectivityAvailable) {
       AsyncStorage.getItem(Constants.ASYNC.ASYNC_PHONE_NUMBER)
         .then(value => {
@@ -208,6 +210,11 @@ class AddUsersScreen extends Component {
       this.internetAlert(Constants.VALIDATION_MSG.NO_INTERNET);
     }
   }
+
+  // Helper method to clear guarantor ref list when medical aid is cleared
+  _clearGuarantorRefList = () => {
+    this.props.setSelectedUserGuraantorRefList("");
+  };
 
   componentDidUpdate(prevProps) {
     console.log("did update");
@@ -419,7 +426,7 @@ class AddUsersScreen extends Component {
         />
       );
     } else {
-      this.props.setSelectedUserGuraantorRefList("");
+      return null; // Don't call Redux action during render
     }
   }
 
@@ -1009,6 +1016,7 @@ class AddUsersScreen extends Component {
                           medicalAIDName: false,
                         }
                       }, () => {
+                        this._clearGuarantorRefList(); // Clear guarantor list after state update
                         this.medicalAIDName.focus();
                       });
                     }}
@@ -1633,26 +1641,26 @@ class AddUsersScreen extends Component {
               }
               this.setState({
                 name: data.Patient_Name,
-                firstName: data.First_Name,
-                lastName: data.Middle_Name,
-                surName: data.Sur_Name,
-                nationalIdCard: data.National_Id,
-                passportNumber: data.Passport_No,
-                medicalAIDName: data.Medical_Aid_Name,
-                refCode: data.Ref_Code,
-                refType: data.Ref_Type,
+                firstName: data?.First_Name,
+                lastName: data?.Middle_Name,
+                surName: data?.Sur_Name,
+                nationalIdCard: data?.National_Id,
+                passportNumber: data?.Passport_No,
+                medicalAIDName: data?.Medical_Aid_Name,
+                refCode: data?.Ref_Code,
+                refType: data?.Ref_Type,
                 medicalAIDNumber: data.Medical_Aid_No,
                 // dob: moment(data.DOB, 'YYYY/MM/DD').format('DD/MM/YYYY'),
                 dob,
-                gender: data.Gender,
+                gender: data?.Gender,
                 relation: '',
-                userPhoneNumber: data.Mobile_No,
-                gender_code: data.Gender_Code,
+                userPhoneNumber: data?.Mobile_No,
+                gender_code: data?.Gender_Code,
                 relationship_code: '',
                 relation_sex_code: '',
-                patientTitle: data.Title_Desc,
-                titleCode: data.Title_Code,
-                selectedPatientCode: data.Patient_Code,
+                patientTitle: data?.Title_Desc,
+                titleCode: data?.Title_Code,
+                selectedPatientCode: data?.Patient_Code,
                 isDisableMobileNumber: false,
               });
 
@@ -1864,6 +1872,9 @@ class AddUsersScreen extends Component {
       userOTP: '',
       otpText: 'Send OTP',
       isOtpVerified: false,
+    }, () => {
+      // Clear guarantor ref list after clearing all inputs
+      this._clearGuarantorRefList();
     });
   };
   renderSeparator = () => {
@@ -1918,6 +1929,8 @@ class AddUsersScreen extends Component {
       <View style={styles.mainContainer}>
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
         >
           <View
             style={{

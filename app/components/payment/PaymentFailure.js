@@ -25,20 +25,21 @@ class PaymentFailure extends Component {
   constructor(props) {
     super(props);
     this.handleBackButtonClick = this.handleBackButtonClick.bind(this);
+    this.backHandlerSubscription = null;
   }
 
   componentWillMount() {
-    BackHandler.addEventListener(
-      'hardwareBackPress',
-      this.handleBackButtonClick,
-    );
+    // Disabled individual BackHandler to use global navigation handler
+    // this.backHandlerSubscription = BackHandler.addEventListener(
+    //   'hardwareBackPress',
+    //   this.handleBackButtonClick,
+    // );
   }
 
   componentWillUnmount() {
-    BackHandler.removeEventListener(
-      'hardwareBackPress',
-      this.handleBackButtonClick,
-    );
+    if (this.backHandlerSubscription) {
+      this.backHandlerSubscription.remove();
+    }
   }
 
   render() {

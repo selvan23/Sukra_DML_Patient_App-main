@@ -12,7 +12,7 @@ import Constants from '../../util/Constants';
 import ButtonNext from '../common/ButtonNext';
 import LabTestHeader from './LabTestHeader';
 
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 // import {Actions} from 'react-native-router-flux';
 import LoadingScreen from '../common/LoadingScreen';
 import { navigate } from '../../rootNavigation';

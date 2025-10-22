@@ -15,6 +15,7 @@ import {
   Image,
   Dimensions,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
@@ -22,8 +23,7 @@ import {LineChart} from 'react-native-chart-kit';
 // import {Actions} from 'react-native-router-flux';
 import ButtonBack from '../common/ButtonBack';
 import PropTypes from 'prop-types';
-import {GestureHandlerRootView, ScrollView} from 'react-native-gesture-handler';
-import Orientation from 'react-native-orientation';
+import Orientation from 'react-native-orientation-locker';
 import {Rect, Text as TextSVG, Svg} from 'react-native-svg';
 import {nativationPop} from '../../rootNavigation';
 const arrdata = {
@@ -86,24 +86,24 @@ export default class FullChart extends Component {
     };
   }
   componentWillMount() {
-    const initial = Orientation.getInitialOrientation();
-    if (initial === 'PORTRAIT') {
-      Orientation.lockToLandscape();
-    }
+    Orientation.getOrientation((orientation) => {
+      if (orientation === 'PORTRAIT' || orientation === 'PORTRAITUPSIDEDOWN') {
+        Orientation.lockToLandscape();
+      }
+    });
     Orientation.addOrientationListener(this._orientationDidChange);
   }
 
   _orientationDidChange = orientation => {
-    if (orientation === 'LANDSCAPE') {
+    if (orientation === 'LANDSCAPE-LEFT' || orientation === 'LANDSCAPE-RIGHT') {
+      // Handle landscape orientation
     } else {
+      // Handle portrait orientation
     }
   };
 
   componentWillUnmount() {
-    Orientation.getOrientation((err, orientation) => {
-      Orientation.lockToPortrait();
-    });
-
+    Orientation.lockToPortrait();
     // Remember to remove listener
     Orientation.removeOrientationListener(this._orientationDidChange);
   }
@@ -147,7 +147,7 @@ export default class FullChart extends Component {
     return (
       <View style={styles.mainContainer}>
         {arrdata.datasets[0].data.length >= 2 ? (
-          <GestureHandlerRootView style={{flex: 1, height: '100%', width: '100%', alignItems: 'center'}}>
+          <View style={{flex: 1, height: '100%', width: '100%', alignItems: 'center'}}>
             <ScrollView
               horizontal={true}
               contentContainerStyle={
@@ -223,7 +223,7 @@ export default class FullChart extends Component {
                 // bezier
               />
             </ScrollView>
-          </GestureHandlerRootView>
+          </View>
         ) : (
           <View style={{alignItems: 'center', flex: 1}}>
             <LineChart

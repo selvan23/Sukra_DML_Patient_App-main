@@ -21,6 +21,7 @@ export const verifyOTPSubmit = (phoneNumber, otp) => {
         .then(response => {
           dispatch(hideVerificationLoading());
           if (response.Code === 200) {
+            console.log('OTP Verify Response', response);
             AsyncStorage.setItem(Constants.ASYNC.ASYNC_OTP, otp);
             AsyncStorage.setItem(
               Constants.ASYNC.ASYNC_PHONE_NUMBER,

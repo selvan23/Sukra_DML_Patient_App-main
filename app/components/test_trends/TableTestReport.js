@@ -13,10 +13,10 @@ import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
 // import {Actions} from 'react-native-router-flux';
 // import {FlatList} from 'react-native-gesture-handler';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import PropTypes from 'prop-types';
 import ButtonBack from '../common/ButtonBack';
-import Orientation from 'react-native-orientation';
+import Orientation from 'react-native-orientation-locker';
 import {nativationPop} from '../../rootNavigation';
 
 const deviceHeight = Utility.isiPhoneX()
@@ -37,24 +37,24 @@ export default class TableTestReport extends Component {
   }
 
   componentWillMount() {
-    const initial = Orientation.getInitialOrientation();
-    if (initial === 'PORTRAIT') {
-      Orientation.lockToLandscape();
-    }
+    Orientation.getOrientation((orientation) => {
+      if (orientation === 'PORTRAIT' || orientation === 'PORTRAITUPSIDEDOWN') {
+        Orientation.lockToLandscape();
+      }
+    });
     Orientation.addOrientationListener(this._orientationDidChange);
   }
 
   _orientationDidChange = orientation => {
-    if (orientation === 'LANDSCAPE') {
+    if (orientation === 'LANDSCAPE-LEFT' || orientation === 'LANDSCAPE-RIGHT') {
+      // Handle landscape orientation
     } else {
+      // Handle portrait orientation
     }
   };
 
   componentWillUnmount() {
-    Orientation.getOrientation((err, orientation) => {
-      Orientation.lockToPortrait();
-    });
-
+    Orientation.lockToPortrait();
     // Remember to remove listener
     Orientation.removeOrientationListener(this._orientationDidChange);
   }

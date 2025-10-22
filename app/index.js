@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import {Text} from 'react-native';
+import {Text, BackHandler, ToastAndroid} from 'react-native';
 
 import TabIcon from './util/TabIcon';
 
@@ -79,6 +79,7 @@ import promotionTabIcon from './images/promotionWhite.png';
 import promotionTabIconActive from './images/promotionBlack.png';
 import tipsTabIcon from './images/tipsWhite.png';
 import tipsTabIconActive from './images/tipsBlack.png';
+import useBackHandler from './hooks/useBackHandler';
 
 const Stack = createNativeStackNavigator();
 const BottomTab = createBottomTabNavigator();
@@ -244,7 +245,39 @@ const HomeTabBarNestedRoutes = props => (
   </>
 );
 
+// Old useGlobalBackHandler function removed - using useBackHandler hook instead
+
+
+
+
+
+
+
+
+    //     // If we can't go back in React Navigation, let native Android handle it
+    //     // The native MainActivity.kt will show "Tap once again to exit" and handle app exit
+    //     console.log('� BackHandler: At root screen, letting native handler take over');
+    //     return false; // Let native handler deal with double-tap to exit
+    //   } catch (error) {
+    //     console.log('🔴 BackHandler error:', error);
+    //     return false; // Let native handler deal with it
+    //   }
+    // };
+
+
+
+
+
 const App = () => {
+  // Use the simple back handler
+  useBackHandler();
+
+  // Show that App is loading with BackHandler
+  useEffect(() => {
+    console.log('🟢 App component loaded with BackHandler');
+    ToastAndroid.show('🟢 App Loaded with BackHandler', ToastAndroid.LONG);
+  }, []);
+
   return (
     <>
       <SafeAreaView
@@ -252,7 +285,7 @@ const App = () => {
           flex: 1,
           backgroundColor: 'white',
         }}>
-        <NavigationContainer ref={navigationRef}>
+        <NavigationContainer ref={navigationRef}> 
           <Stack.Navigator
             screenOptions={{
               headerShown: false,
@@ -829,4 +862,6 @@ const App = () => {
   );
 };
 
+// export default App;
 export default App;
+

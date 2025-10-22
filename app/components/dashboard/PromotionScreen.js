@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import PromotionRow from './PromotionRow';
 import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';

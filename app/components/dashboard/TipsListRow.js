@@ -22,7 +22,7 @@ import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
 
 // import {Actions} from 'react-native-router-flux';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scrollview';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import { tipsListRowStyles as styles } from '../../styles';
 import { nativationPop } from '../../rootNavigation';
 
@@ -72,6 +72,8 @@ export default class TipsListRow extends Component {
         <View style={[styles.innerContainer, { alignItems: 'flex-start' }]}>
           <KeyboardAwareScrollView
             keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}
           >
             <Text style={styles.centerText}>{this.props?.route?.params?.content}</Text>
 
