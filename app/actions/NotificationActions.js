@@ -39,8 +39,8 @@ export const getNotificationCount = userName => {
   };
 };
 export const getNotificationList = (userName, isShowAlert) => {
-  getNotificationCount(userName);
   return (dispatch, getState) => {
+    dispatch(getNotificationCount(userName));
     dispatch(showNotificationLoading());
     setTimeout(function() {
       HttpBaseClient.post(AsyncStorage.configUri.us_nl, {UserName: userName}, 0)
@@ -81,8 +81,8 @@ export const getNotificationList = (userName, isShowAlert) => {
 };
 
 export const getViewNotificationUpdate = (postData, callback) => {
-  getNotificationCount(postData.UserName);
   return (dispatch, getState) => {
+    dispatch(getNotificationCount(postData.UserName));
     dispatch(showNotificationUpdateLoading());
     setTimeout(function() {
       HttpBaseClient.post(AsyncStorage.configUri.us_nu, postData, 0)

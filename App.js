@@ -57,6 +57,8 @@ class App extends Component {
   //   Utility.storeData(KEY.ONE_SIGNAL_ID, device.userId);
   // }
 
+  
+
   render() {
     return (
       <GestureHandlerRootView style={{flex: 1}}>

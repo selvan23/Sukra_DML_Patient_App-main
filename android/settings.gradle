@@ -4,3 +4,18 @@ extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autoli
 rootProject.name = 'LISPatient'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// Ensure vendored AARs in app/libs are visible to all projects during dependency resolution
+dependencyResolutionManagement {
+	repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+	repositories {
+		google()
+			mavenCentral()
+			// JitPack required for libraries published under com.github.* coordinates
+			maven { url 'https://jitpack.io' }
+		// flatDir pointing to app/libs for vendored AARs
+		flatDir {
+			dirs(new File(rootDir, "app/libs"))
+		}
+	}
+}

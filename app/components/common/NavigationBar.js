@@ -46,6 +46,10 @@ class NavigationBar extends Component {
 
   componentDidMount() { 
     console.log('navbarr didmount ', this.props);
+    // Fetch notification count when navigation bar mounts
+    if (this.props.mobileNo) {
+      this.getNotificationCountAPI();
+    }
   }
 
   async getNotificationCountAPI() {

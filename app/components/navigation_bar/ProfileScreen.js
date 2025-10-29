@@ -45,7 +45,7 @@ import DatePicker from 'react-native-date-picker';
 // import ImagePicker from 'react-native-image-picker';
 import * as ImagePicker from 'react-native-image-picker';
 import DeviceInfo from 'react-native-device-info';
-import Permissions from 'react-native-permissions';
+import {check, request, openSettings, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import ButtonBack from '../common/ButtonBack';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { nativationPop, navigate } from '../../rootNavigation';
@@ -126,16 +126,16 @@ class ProfileScreen extends Component {
     if (prevProps.profileDetails !== this.props.profileDetails) {
       this.setState({
         // name: this.props.profileDetails.Name,
-        firstName: this.props.profileDetails?.First_Name,
-        middleName: this.props.profileDetails?.Middle_Name,
-        surName: this.props.profileDetails?.Sur_Name,
+        firstName: this.props.profileDetails?.First_Name || '',
+        middleName: this.props.profileDetails?.Middle_Name || '',
+        surName: this.props.profileDetails?.Sur_Name || '',
         dob: moment(this.props.profileDetails?.User_DOB, 'YYYY/MM/DD').format(
           'DD/MM/YYYY',
         ),
-        email: this.props.profileDetails?.User_Email_Id,
-        phoneNumber: this.props.profileDetails?.User_Mobile_No,
-        gender: this.props.profileDetails?.User_Gender,
-        userImageUrl: this.props.profileDetails.User_Image_URL,
+        email: this.props.profileDetails?.User_Email_Id || '',
+        phoneNumber: this.props.profileDetails?.User_Mobile_No || '',
+        gender: this.props.profileDetails?.User_Gender || '',
+        userImageUrl: this.props.profileDetails.User_Image_URL || '',
       });
       ProfileName = this.props.profileDetails.Name;
       AsyncStorage.setItem(
@@ -243,37 +243,60 @@ class ProfileScreen extends Component {
     );
   };
 
-  _clickPicture = () => {
-    if (Platform.OS === 'ios') {
-      {
+  _clickPicture = async () => {
+    console.log('_clickPicture called, Platform:', Platform.OS);
+    
+    try {
+      const permission = Platform.OS === 'ios' 
+        ? PERMISSIONS.IOS.CAMERA 
+        : PERMISSIONS.ANDROID.CAMERA;
+
+      console.log('Checking camera permission:', permission);
+      const result = await check(permission);
+      console.log('Camera permission check result:', result, 'Platform:', Platform.OS);
+
+      if (result === RESULTS.GRANTED) {
+        this._launchCamera();
+      } else if (result === RESULTS.DENIED || result === RESULTS.LIMITED) {
+        const requestResult = await request(permission);
+        console.log('Camera permission request result:', requestResult);
+        
+        if (requestResult === RESULTS.GRANTED || requestResult === RESULTS.LIMITED) {
+          this._launchCamera();
+        } else if (requestResult === RESULTS.BLOCKED) {
+          // Permission denied and now blocked, go to settings
+          Alert.alert(
+            'Camera Permission Required',
+            'Camera access is required to take pictures. Please enable it in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => openSettings() }
+            ]
+          );
+        } else {
+          // Permission denied but not blocked yet
+          Alert.alert(
+            'Camera Permission Denied',
+            'Camera access is required to take pictures.',
+            [{ text: 'OK' }]
+          );
+        }
+      } else if (result === RESULTS.BLOCKED) {
+        // Permission was previously blocked, go directly to settings
+        Alert.alert(
+          'Camera Permission Blocked',
+          'Camera access is blocked. Please enable it in Settings to take pictures.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => openSettings() }
+          ]
+        );
+      } else {
         this._launchCamera();
       }
-    } else {
-      const systemVersion = DeviceInfo.getSystemVersion();
-      if (parseFloat(systemVersion) >= 6) {
-        Permissions.check('android.permission.CAMERA').then(response => {
-          console.log(response);
-          if (response === 'granted') {
-            {
-              this._launchCamera();
-            }
-          } else {
-            Permissions.request('android.permission.CAMERA').then(
-              permission => {
-                if (permission === 'granted') {
-                  {
-                    this._launchCamera();
-                  }
-                } else {
-                  Alert.alert('Please Allow access to Take Picture');
-                }
-              },
-            );
-          }
-        });
-      } else {
-        // Actions.QRScanner();
-      }
+    } catch (error) {
+      console.error('Camera permission error:', error);
+      Alert.alert('Error', 'Failed to check camera permission');
     }
   };
   _launchCamera = () => {
@@ -286,6 +309,19 @@ class ProfileScreen extends Component {
         console.log('User cancelled image picker');
       } else if (response.error) {
         console.log('ImagePicker Error: ', response.error);
+        // Check if it's a permission error
+        if (response.errorCode === 'camera_unavailable' || response.errorCode === 'permission') {
+          Alert.alert(
+            'Camera Permission Required',
+            'Camera access is required. Please enable it in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => openSettings() }
+            ]
+          );
+        } else {
+          Alert.alert('Camera Error', response.error || 'Failed to open camera');
+        }
       } else if (response.customButton) {
         console.log('User tapped custom button: ', response.customButton);
         Alert.alert(response.customButton);
@@ -334,37 +370,68 @@ class ProfileScreen extends Component {
     });
   };
 
-  _openGallery = () => {
-    if (Platform.OS === 'ios') {
-      {
+  _openGallery = async () => {
+    console.log('_openGallery called, Platform:', Platform.OS);
+    
+    try {
+      let permission;
+      if (Platform.OS === 'ios') {
+        permission = PERMISSIONS.IOS.PHOTO_LIBRARY;
+        console.log('iOS: Checking PHOTO_LIBRARY permission');
+      } else {
+        // Android 13+ (API 33+) requires READ_MEDIA_IMAGES
+        const systemVersion = DeviceInfo.getSystemVersion();
+        permission = parseFloat(systemVersion) >= 13 
+          ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+          : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+        console.log('Android version:', systemVersion, 'Using permission:', permission);
+      }
+
+      const result = await check(permission);
+      console.log('Photo library permission check result:', result, 'Platform:', Platform.OS);
+
+      if (result === RESULTS.GRANTED) {
+        this._chooseGallery();
+      } else if (result === RESULTS.DENIED || result === RESULTS.LIMITED) {
+        const requestResult = await request(permission);
+        console.log('Photo library permission request result:', requestResult);
+        
+        if (requestResult === RESULTS.GRANTED || requestResult === RESULTS.LIMITED) {
+          this._chooseGallery();
+        } else if (requestResult === RESULTS.BLOCKED) {
+          // Permission denied and now blocked, go to settings
+          Alert.alert(
+            'Photo Library Permission Required',
+            'Photo library access is required to select images. Please enable it in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => openSettings() }
+            ]
+          );
+        } else {
+          // Permission denied but not blocked yet
+          Alert.alert(
+            'Photo Library Permission Denied',
+            'Photo library access is required to select images.',
+            [{ text: 'OK' }]
+          );
+        }
+      } else if (result === RESULTS.BLOCKED) {
+        // Permission was previously blocked, go directly to settings
+        Alert.alert(
+          'Photo Library Permission Blocked',
+          'Photo library access is blocked. Please enable it in Settings to select images.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => openSettings() }
+          ]
+        );
+      } else {
         this._chooseGallery();
       }
-    } else {
-      const systemVersion = DeviceInfo.getSystemVersion();
-      if (parseFloat(systemVersion) >= 6) {
-        Permissions.check('android.permission.CAMERA').then(response => {
-          console.log(response);
-          if (response === 'granted') {
-            {
-              this._chooseGallery();
-            }
-          } else {
-            Permissions.request('android.permission.CAMERA').then(
-              permission => {
-                if (permission === 'granted') {
-                  {
-                    this._chooseGallery();
-                  }
-                } else {
-                  Alert.alert('Please Allow access to open Gallery');
-                }
-              },
-            );
-          }
-        });
-      } else {
-        // Actions.QRScanner();
-      }
+    } catch (error) {
+      console.error('Photo library permission error:', error);
+      Alert.alert('Error', 'Failed to check photo library permission');
     }
   };
 
@@ -372,8 +439,25 @@ class ProfileScreen extends Component {
     ImagePicker.launchImageLibrary(options, response => {
       console.log("Launch Image", response);
       if (response.didCancel) {
+        console.log('User cancelled image library');
       } else if (response.error) {
+        console.log('ImagePicker Error: ', response.error);
+        // Check if it's a permission error
+        if (response.errorCode === 'camera_unavailable' || response.errorCode === 'permission') {
+          Alert.alert(
+            'Photo Library Permission Required',
+            'Photo library access is required. Please enable it in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => openSettings() }
+            ]
+          );
+        } else {
+          Alert.alert('Photo Library Error', response.error || 'Failed to open photo library');
+        }
       } else if (response.customButton) {
+        console.log('User tapped custom button: ', response.customButton);
+        Alert.alert(response.customButton);
       } else {
         if (this.props.profileUploadSize !== '') {
           if (this.props.profileUploadSize >= response.assets[0].fileSize) {
@@ -633,7 +717,7 @@ class ProfileScreen extends Component {
   };
   _renderBodyView = () => {
     const { name, firstName, middleName, surName, dob, email, phoneNumber, isEditable } = this.state;
-
+console.log("firstName", this.state);
     const currentDate = new Date();
     const date = currentDate.getDate() >= 10 ? currentDate.getDate() : `0${currentDate.getDate()}`;
     const month = currentDate.getMonth() >= 9 ? currentDate.getMonth() + 1 : `0${currentDate.getMonth() + 1}`;
@@ -667,11 +751,11 @@ class ProfileScreen extends Component {
                 this.setState({
                   isEditable: !isEditable,
                   // name: this.props.profileDetails.Name,
-                  firstName: this.props.profileDetails?.First_Name,
-                  middleName: this.props.profileDetails?.Middle_Name,
-                  surName: this.props.profileDetails?.Sur_Name,
-                  email: this.props.profileDetails?.User_Email_Id,
-                  userImageUrl: this.props.profileDetails?.User_Image_URL,
+                  firstName: this.props.profileDetails?.First_Name || '',
+                  middleName: this.props.profileDetails?.Middle_Name || '',
+                  surName: this.props.profileDetails?.Sur_Name || '',
+                  email: this.props.profileDetails?.User_Email_Id || '',
+                  userImageUrl: this.props.profileDetails?.User_Image_URL || '',
                   dob: moment(
                     this.props.profileDetails?.User_DOB,
                     'YYYY/MM/DD',
@@ -723,13 +807,14 @@ class ProfileScreen extends Component {
                   styles.bodyText,
                   { borderBottomWidth: isEditable === true ? 0.5 : 0 },
                 ]}
-                value={firstName ?? ''}
+                value={firstName ? String(firstName) : ''}
                 editable={isEditable}
-                autoCapitalize={'none'}
+                autoCapitalize={'words'}
+                autoCorrect={false}
                 underlineColorAndroid="transparent"
                 returnKeyType={'next'}
-                onSubmitEditing={() => this.firstName.focus()}
-                onChangeText={firstName => this.setState({ firstName })}
+                onSubmitEditing={() => this.middleName.focus()}
+                onChangeText={firstName => this.setState({ firstName: firstName ? String(firstName) : '' })}
               />
             </View>
 
@@ -741,13 +826,14 @@ class ProfileScreen extends Component {
                   styles.bodyText,
                   { borderBottomWidth: isEditable === true ? 0.5 : 0 },
                 ]}
-                value={middleName ?? ''}
+                value={middleName ? String(middleName) : ''}
                 editable={isEditable}
-                autoCapitalize={'none'}
+                autoCapitalize={'words'}
+                autoCorrect={false}
                 underlineColorAndroid="transparent"
                 returnKeyType={'next'}
                 onSubmitEditing={() => this.surName.focus()}
-                onChangeText={middleName => this.setState({ middleName })}
+                onChangeText={middleName => this.setState({ middleName: middleName ? String(middleName) : '' })}
               />
             </View>
 
@@ -759,13 +845,14 @@ class ProfileScreen extends Component {
                   styles.bodyText,
                   { borderBottomWidth: isEditable === true ? 0.5 : 0 },
                 ]}
-                value={surName ?? ''}
+                value={surName ? String(surName) : ''}
                 editable={isEditable}
-                autoCapitalize={'none'}
+                autoCapitalize={'words'}
+                autoCorrect={false}
                 underlineColorAndroid="transparent"
                 returnKeyType={'next'}
                 onSubmitEditing={() => this.email.focus()}
-                onChangeText={surName => this.setState({ surName })}
+                onChangeText={surName => this.setState({ surName: surName ? String(surName) : '' })}
               />
             </View>
 
@@ -788,12 +875,14 @@ class ProfileScreen extends Component {
                   styles.bodyText,
                   { borderBottomWidth: isEditable === true ? 0.5 : 0 },
                 ]}
-                value={email ?? ''}
+                value={email ? String(email) : ''}
                 editable={isEditable}
                 autoCapitalize={'none'}
+                autoCorrect={false}
+                keyboardType={'email-address'}
                 underlineColorAndroid="transparent"
                 returnKeyType={'done'}
-                onChangeText={email => this.setState({ email })}
+                onChangeText={email => this.setState({ email: email ? String(email) : '' })}
               />
             </View>
 
@@ -879,6 +968,7 @@ class ProfileScreen extends Component {
                 && <>
                   <DatePicker
                     modal
+                    theme='light'
                     open={this.state.isDatePickerOpen}
                     // date={
                     //   new Date(moment(this.state.dob, ['DD/MM/YYYY']).format('YYYY-MM-DD'))
@@ -1000,12 +1090,12 @@ class ProfileScreen extends Component {
             <View style={styles.innerbody}>
               <Text style={styles.bodyheaderText}>Phone No/Referral code</Text>
               <TextInput
-                value={phoneNumber ?? ''}
+                value={phoneNumber ? String(phoneNumber) : ''}
                 style={styles.bodyText}
                 editable={false}
                 keyboardType="number-pad"
                 returnKeyType={'done'}
-                onChangeText={phoneNumber => this.setState({ phoneNumber })}
+                onChangeText={phoneNumber => this.setState({ phoneNumber: phoneNumber ? String(phoneNumber) : '' })}
               />
             </View>
           </View>

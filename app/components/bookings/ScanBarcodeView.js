@@ -25,7 +25,7 @@ import Utility from '../../util/Utility';
 import Constants from '../../util/Constants';
 // import {Actions} from 'react-native-router-flux';
 import DeviceInfo from 'react-native-device-info';
-import Permissions from 'react-native-permissions';
+import {check, request, openSettings, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import { navigate } from '../../rootNavigation';
 
 const deviceHeight = Utility.isiPhoneX()
@@ -78,34 +78,57 @@ export default class ScanBarcodeView extends Component {
     );
   }
 
-  _openScanner = () => {
-    if (Platform.OS === 'ios') {
-      // Actions.QRScanner();
-      navigate('QRScanner');
-    } else {
-      const systemVersion = DeviceInfo.getSystemVersion();
-      if (parseFloat(systemVersion) >= 6) {
-        Permissions.check('android.permission.CAMERA').then(response => {
-          if (response === 'granted') {
-            // Actions.QRScanner();
-            navigate('QRScanner');
-          } else {
-            Permissions.request('android.permission.CAMERA').then(
-              permission => {
-                if (permission === 'granted') {
-                  // Actions.QRScanner();
-                  navigate('QRScanner');
-                } else {
-                  Alert.alert('Please Allow access to scan QR Code');
-                }
-              },
-            );
-          }
-        });
+  _openScanner = async () => {
+    try {
+      const permission = Platform.OS === 'ios' 
+        ? PERMISSIONS.IOS.CAMERA 
+        : PERMISSIONS.ANDROID.CAMERA;
+
+      const result = await check(permission);
+      console.log('Camera permission check result:', result);
+
+      if (result === RESULTS.GRANTED) {
+        navigate('QRScanner');
+      } else if (result === RESULTS.DENIED || result === RESULTS.LIMITED) {
+        const requestResult = await request(permission);
+        console.log('Camera permission request result:', requestResult);
+        
+        if (requestResult === RESULTS.GRANTED || requestResult === RESULTS.LIMITED) {
+          navigate('QRScanner');
+        } else if (requestResult === RESULTS.BLOCKED) {
+          // Permission denied and now blocked, go to settings
+          Alert.alert(
+            'Camera Permission Required',
+            'Camera access is required to scan QR codes. Please enable it in Settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => openSettings() }
+            ]
+          );
+        } else {
+          // Permission denied but not blocked yet
+          Alert.alert(
+            'Camera Permission Denied',
+            'Camera access is required to scan QR codes.',
+            [{ text: 'OK' }]
+          );
+        }
+      } else if (result === RESULTS.BLOCKED) {
+        // Permission was previously blocked, go directly to settings
+        Alert.alert(
+          'Camera Permission Blocked',
+          'Camera access is blocked. Please enable it in Settings to scan QR codes.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => openSettings() }
+          ]
+        );
       } else {
-        // Actions.QRScanner();
         navigate('QRScanner');
       }
+    } catch (error) {
+      console.error('Camera permission error:', error);
+      Alert.alert('Error', 'Failed to check camera permission');
     }
   };
 }

@@ -38,6 +38,7 @@ const addAddressScreenStyles = StyleSheet.create({
         paddingHorizontal: 8,
         backgroundColor: 'white',
         marginTop: 25,
+        overflow: 'visible',
     },
     icon: {
         marginRight: 5,
@@ -46,10 +47,12 @@ const addAddressScreenStyles = StyleSheet.create({
         position: 'absolute',
         backgroundColor: 'white',
         left: 22,
-        top: 8,
+        top: 18,
         zIndex: 999,
         paddingHorizontal: 8,
         fontSize: 14,
+        color: Constants.COLOR.BLACK_COLOR,
+        fontWeight: '500',
     },
     placeholderStyle: {
         fontSize: 16,
@@ -205,6 +208,7 @@ const addUsersScreenStyles = StyleSheet.create({
         paddingHorizontal: 8,
         backgroundColor: 'white',
         marginTop: 16,
+        overflow: 'visible',
     },
     icon: {
         marginRight: 5,
@@ -217,6 +221,8 @@ const addUsersScreenStyles = StyleSheet.create({
         zIndex: 999,
         paddingHorizontal: 8,
         fontSize: 14,
+        color: Constants.COLOR.BLACK_COLOR,
+        fontWeight: '500',
     },
     placeholderStyle: {
         fontSize: 16,

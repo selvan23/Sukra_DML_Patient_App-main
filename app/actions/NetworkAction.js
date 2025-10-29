@@ -16,6 +16,7 @@ import Utility from '../util/Utility';
 // import {Actions} from 'react-native-router-flux';
 import { OneSignal } from 'react-native-onesignal';
 import { navigate, navigationRef } from '../rootNavigation';
+import { getNotificationCount } from './NotificationActions';
 
 
 /**
@@ -73,6 +74,12 @@ export const initPushNotification = () => {
     OneSignal.Notifications.addEventListener('received', notification => {
       console.log('Notification received*******: ', notification);
 
+      // Update notification count when a new notification is received
+      const state = getState();
+      if (state.configState && state.configState.mobileNo) {
+        dispatch(getNotificationCount(state.configState.mobileNo));
+      }
+
       if (notification.isAppInFocus) {
         if (notification.payload.body) {
           if (notification.payload.body !== null) {
@@ -97,6 +104,13 @@ export const initPushNotification = () => {
        * else navigate to home screen tab and move to message screen.
        */
       OneSignal.clearOneSignalNotifications();
+
+      // Update notification count when a notification is opened
+      const state = getState();
+      if (state.configState && state.configState.mobileNo) {
+        dispatch(getNotificationCount(state.configState.mobileNo));
+      }
+
       if (notification.notification.payload.additionalData) {
         if (
           notification.notification.payload.additionalData.Navigate_Type ===

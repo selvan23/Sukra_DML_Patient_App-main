@@ -1,5 +1,6 @@
 import React, {Component} from 'react';
 import {
+  Alert,
   BackHandler,
   Dimensions,
   Image,
@@ -46,6 +47,7 @@ class RegisterScreen extends Component {
 
   constructor(props) {
     super(props);
+    // this.handleBackPress = this.handleBackPress.bind(this);
     this.state = {
       name: '',
       dob: '',
@@ -58,6 +60,21 @@ class RegisterScreen extends Component {
       isDatePickerOpen: false,
     };
   }
+
+  componentDidMount() {
+    // Disabled individual BackHandler - using global handler instead
+    console.log('RegisterScreen mounted - using global BackHandler');
+  }
+
+  componentWillUnmount() {
+    console.log('RegisterScreen unmounted');
+  }
+
+  handleBackPress = () => {
+    Alert.alert('Back pressed!');
+    this.props.navigation.goBack();
+    return true; // prevent default behavior (exit app)
+  };
 
   render() {
     return this._renderScreen();
@@ -176,10 +193,10 @@ class RegisterScreen extends Component {
               style={styles.inputs}
               placeholder="Enter the Full Name"
               placeholderTextColor={Constants.COLOR.FONT_HINT}
-              value={this.state.name}
+              value={this.state.name ? String(this.state.name) : ''}
               underlineColorAndroid="transparent"
               returnKeyType={'next'}
-              onChangeText={name => this.setState({name})}
+              onChangeText={name => this.setState({name: name ? String(name) : ''})}
             />
             <Text style={styles.placeholder}>DOB</Text>
             {/* {
@@ -218,6 +235,7 @@ class RegisterScreen extends Component {
                 </View>
                 <DatePicker
                   modal
+                  theme='light'
                   open={this.state.isDatePickerOpen}
                   date={
                     this.state.dob !== 'Invalid date' && this.state.dob !== ''
@@ -301,12 +319,12 @@ class RegisterScreen extends Component {
               style={styles.inputs}
               placeholder="Enter the Email Address"
               placeholderTextColor={Constants.COLOR.FONT_HINT}
-              value={this.state.email}
+              value={this.state.email ? String(this.state.email) : ''}
               autoCapitalize={'none'}
               underlineColorAndroid="transparent"
               returnKeyType={'next'}
               onSubmitEditing={() => this.number.focus()}
-              onChangeText={email => this.setState({email})}
+              onChangeText={email => this.setState({email: email ? String(email) : ''})}
             />
             <Text style={styles.placeholder}>Phone Number/User Name</Text>
             <TextInput
@@ -314,7 +332,7 @@ class RegisterScreen extends Component {
               style={styles.inputs}
               placeholder="Enter the Phone Number"
               placeholderTextColor={Constants.COLOR.FONT_HINT}
-              value={this.state.phoneNumber}
+              value={this.state.phoneNumber ? String(this.state.phoneNumber) : ''}
               editable={true}
               keyboardType="number-pad"
               underlineColorAndroid="transparent"
@@ -322,7 +340,7 @@ class RegisterScreen extends Component {
               onSubmitEditing={() => this.referral.focus()}
               onChangeText={phoneNumber =>
                 this.setState({
-                  phoneNumber: phoneNumber.replace(/[^0-9]/g, ''),
+                  phoneNumber: phoneNumber ? phoneNumber.replace(/[^0-9]/g, '') : '',
                 })
               }
             />
@@ -332,12 +350,12 @@ class RegisterScreen extends Component {
               style={styles.inputs}
               placeholder="Enter the Referral Code"
               placeholderTextColor={Constants.COLOR.FONT_HINT}
-              value={this.state.referralCode}
+              value={this.state.referralCode ? String(this.state.referralCode) : ''}
               keyboardType="default"
               autoCapitalize={'none'}
               returnKeyType={'done'}
               underlineColorAndroid="transparent"
-              onChangeText={referralCode => this.setState({referralCode})}
+              onChangeText={referralCode => this.setState({referralCode: referralCode ? String(referralCode) : ''})}
               onSubmitEditing={() => {
                 this._validateInputs();
               }}

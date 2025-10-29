@@ -79,7 +79,6 @@ import promotionTabIcon from './images/promotionWhite.png';
 import promotionTabIconActive from './images/promotionBlack.png';
 import tipsTabIcon from './images/tipsWhite.png';
 import tipsTabIconActive from './images/tipsBlack.png';
-import useBackHandler from './hooks/useBackHandler';
 
 const Stack = createNativeStackNavigator();
 const BottomTab = createBottomTabNavigator();
@@ -91,6 +90,8 @@ const PromotionTabComponent = () => (
       initialRouteName="promotionScreen"
       screenOptions={{
         headerShown: false,
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
       }}>
       <Stack.Screen
         key={'promotionScreen'}
@@ -269,13 +270,89 @@ const HomeTabBarNestedRoutes = props => (
 
 
 const App = () => {
-  // Use the simple back handler
-  useBackHandler();
-
-  // Show that App is loading with BackHandler
+  // Global back handler for proper navigation
+  const backPressCountRef = useRef(0);
+  
   useEffect(() => {
-    console.log('🟢 App component loaded with BackHandler');
-    ToastAndroid.show('🟢 App Loaded with BackHandler', ToastAndroid.LONG);
+    console.log('🟢 Setting up global BackHandler for Android hardware back button');
+    console.log('🔧 NavigationRef available:', !!navigationRef);
+    console.log('🔧 NavigationRef isReady:', navigationRef?.isReady?.());
+    console.log('🔧 BackHandler available:', !!BackHandler);
+    console.log('🔧 BackHandler.addEventListener available:', typeof BackHandler.addEventListener);
+    
+    const onBackPress = () => {
+      console.log('🔴 === ANDROID HARDWARE BACK BUTTON PRESSED ===');
+      console.log('⏰ Timestamp:', new Date().toLocaleTimeString());
+      console.log('🔧 NavigationRef available:', !!navigationRef);
+      console.log('🔧 NavigationRef isReady:', navigationRef?.isReady?.());
+      
+      // Always return true to prevent default behavior initially
+      // We'll handle the logic and decide whether to exit or not
+      
+      if (navigationRef && navigationRef.isReady()) {
+        const currentRoute = navigationRef.getCurrentRoute();
+        console.log('📍 Current route:', currentRoute?.name);
+        console.log('🔙 Can go back?', navigationRef.canGoBack());
+        
+        // Check if we can go back in the navigation stack
+        if (navigationRef.canGoBack()) {
+          console.log('⬅️ Going back in navigation stack');
+          navigationRef.goBack();
+          return true; // Prevent default behavior
+        } else {
+          // We're at the root screen - handle double tap to exit
+          console.log('🏠 At root screen - handling double tap to exit');
+          console.log('🔢 Current back press count:', backPressCountRef.current);
+          
+          if (backPressCountRef.current === 0) {
+            backPressCountRef.current += 1;
+            console.log('1️⃣ First back press - showing toast and starting timer');
+            ToastAndroid.show('Press back again to exit', ToastAndroid.SHORT);
+
+            setTimeout(() => {
+              console.log('⏰ Timer expired - resetting back press count to 0');
+              backPressCountRef.current = 0;
+            }, 2000);
+
+            return true; // Prevent exit on first press
+          } else {
+            console.log('2️⃣ Second back press - exiting app now');
+            BackHandler.exitApp();
+            return true;
+          }
+        }
+      } else {
+        console.log('❌ Navigation not ready yet - preventing default behavior anyway');
+        // Even if navigation isn't ready, prevent the default exit behavior
+        // and show a toast to let user know we're handling it
+        ToastAndroid.show('App is loading, please wait...', ToastAndroid.SHORT);
+        return true; // Prevent default behavior
+      }
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    console.log('✅ BackHandler registered successfully:', !!backHandler);
+    
+    return () => {
+      console.log('🧹 Removing global BackHandler');
+      if (backHandler) {
+        backHandler.remove();
+      }
+    };
+  }, [navigationRef]);
+
+  // Simple test BackHandler to verify it's working
+  useEffect(() => {
+    console.log('🧪 Setting up TEST BackHandler');
+    const testHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+      console.log('🧪 TEST: Back button pressed!');
+      return false; // Let the main handler take over
+    });
+    
+    return () => {
+      console.log('🧪 Removing TEST BackHandler');
+      testHandler.remove();
+    };
   }, []);
 
   return (
@@ -289,6 +366,8 @@ const App = () => {
           <Stack.Navigator
             screenOptions={{
               headerShown: false,
+              gestureEnabled: true,
+              fullScreenGestureEnabled: true,
             }}>
             <Stack.Screen name="splashScreen" component={SplashScreen} />
             <Stack.Screen name="LoginScreen" component={LoginScreen} />
@@ -857,6 +936,7 @@ const App = () => {
         <View style={{position: 'absolute', top: 0, left: 0, right: 0}}>
           <OfflineNotice />
         </View>
+        
       </SafeAreaView>
     </>
   );

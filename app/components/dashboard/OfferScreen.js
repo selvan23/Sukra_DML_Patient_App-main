@@ -161,6 +161,19 @@ class OfferScreen extends Component {
         </View>
       );
     } else {
+      // Check if we should show "No Package Offer found"
+      const showNoPackageMessage = !this.state.isFromLabs && (!this.props.offerDetailsArray || this.props.offerDetailsArray.length === 0);
+      
+      if (showNoPackageMessage) {
+        return (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ textAlign: 'center', fontSize: Constants.FONT_SIZE.XXL,color: 'black' }}>
+              No Package Offer found
+            </Text>
+          </View>
+        );
+      }
+      
       return (
         <View style={styles.bodyView}>
           {this.state.isFromLabs !== true ? (
@@ -187,11 +200,7 @@ class OfferScreen extends Component {
                 ? styles.headingTextFromLabs
                 : styles.headingText
             }>
-            {this.state.isFromLabs === true ? (
-              <Text>Choose Package</Text>
-            ) : (
-              <Text>Package Offer</Text>
-            )}
+            {this.state.isFromLabs === true ? 'Choose Package' : 'Package Offers'}
           </Text>
           <ScrollView
             style={{ marginBottom: 50, flex: 0 }}

@@ -548,11 +548,11 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'Phone Number'}
             editable={this.state.isDisableMobileNumber}
-            value={this.state.userPhoneNumber}
+            value={this.state.userPhoneNumber ? String(this.state.userPhoneNumber) : ''}
             keyboardType="number-pad"
             onChangeText={userPhoneNumber => {
               this.setState({
-                userPhoneNumber: userPhoneNumber.replace(/[^0-9]/g, ''),
+                userPhoneNumber: userPhoneNumber ? userPhoneNumber.replace(/[^0-9]/g, '') : '',
               });
             }}
             blurOnSubmit={false}
@@ -684,6 +684,7 @@ class AddUsersScreen extends Component {
             labelField="Title_Desc"
             valueField="Title_Desc"
             placeholder="Title"
+            
             // searchPlaceholder="Search Packages..."                        
             onChange={(data) => [
               console.log(data),
@@ -720,9 +721,9 @@ class AddUsersScreen extends Component {
               (this.state.isSearchDone) ? {} : styles.readOnlyInputStyle
             ]}
             placeholder={'First Name'}
-            value={this.state.firstName}
+            value={this.state.firstName ? String(this.state.firstName) : ''}
             onChangeText={firstName => {
-              this.setState({ firstName });
+              this.setState({ firstName: firstName ? String(firstName) : '' });
             }}
             editable={this.state.isSearchDone}
             placeholderTextColor={Constants.COLOR.FONT_HINT}
@@ -741,9 +742,9 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'Middle Name'}
             editable={this.state.isSearchDone}
-            value={this.state.lastName}
+            value={this.state.lastName ? String(this.state.lastName) : ''}
             onChangeText={lastName => {
-              this.setState({ lastName });
+              this.setState({ lastName: lastName ? String(lastName) : '' });
             }}
             blurOnSubmit={false}
             onSubmitEditing={() => {
@@ -761,9 +762,9 @@ class AddUsersScreen extends Component {
             ]}
             editable={this.state.isSearchDone}
             placeholder={'Sur Name'}
-            value={this.state.surName}
+            value={this.state.surName ? String(this.state.surName) : ''}
             onChangeText={surName => {
-              this.setState({ surName });
+              this.setState({ surName: surName ? String(surName) : '' });
             }}
             blurOnSubmit={false}
             onSubmitEditing={() => {
@@ -781,9 +782,9 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'National ID Card'}
             editable={this.state.isSearchDone}
-            value={this.state.nationalIdCard}
+            value={this.state.nationalIdCard ? String(this.state.nationalIdCard) : ''}
             onChangeText={nationalIdCard => {
-              this.setState({ nationalIdCard });
+              this.setState({ nationalIdCard: nationalIdCard ? String(nationalIdCard) : '' });
             }}
             blurOnSubmit={false}
             onSubmitEditing={() => {
@@ -801,9 +802,9 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'Passport Number'}
             editable={this.state.isSearchDone}
-            value={this.state.passportNumber}
+            value={this.state.passportNumber ? String(this.state.passportNumber) : ''}
             onChangeText={passportNumber => {
-              this.setState({ passportNumber });
+              this.setState({ passportNumber: passportNumber ? String(passportNumber) : '' });
             }}
             blurOnSubmit={false}
             onSubmitEditing={() => {
@@ -829,11 +830,11 @@ class AddUsersScreen extends Component {
                   ]}
                   placeholder={'Medical AID Name'}
                   editable={this.state.isSearchDone}
-                  value={this.state.medicalAIDName}
+                  value={this.state.medicalAIDName ? String(this.state.medicalAIDName) : ''}
                   onChangeText={medicalAIDName => {
                     console.log("medicalAIDName:", medicalAIDName);
                     // console.log("userG:", this.props.userArrGuarantorRefererInfo);
-                    this.setState({ medicalAIDName });
+                    this.setState({ medicalAIDName: medicalAIDName ? String(medicalAIDName) : '' });
                     if (medicalAIDName?.length >= 2) {
                       this.props.getGuarntorDetails(medicalAIDName, 'G', "AddUserScreen");
                     }
@@ -881,7 +882,7 @@ class AddUsersScreen extends Component {
                   ]}
                   editable={false}
                   selectTextOnFocus={false}
-                  value={this.state.medicalAIDName}
+                  value={this.state.medicalAIDName ? String(this.state.medicalAIDName) : ''}
                   placeholder="Selected Value"
                 />
                 <Icon
@@ -980,8 +981,8 @@ class AddUsersScreen extends Component {
               returnKeyType={'next'}
             />
             {
-              // !(this.state.refCode === "" && this.state.refType === "")
-              (this.state.isSearchDone)
+              // Show close icon only when field is editable and has text
+              (this.state.isSearchDone && this.state.medicalAIDName && this.state.medicalAIDName.length > 0)
                 ? <>
                   <Icon
                     style={[
@@ -992,14 +993,9 @@ class AddUsersScreen extends Component {
                         overflow: 'hidden',
                       }
                       : {},
-                      // (this.state.refCode === "" && this.state.refType === "")
-                      (this.state.isSearchDone)
-                        ? {
-                          backgroundColor: 'white'
-                        }
-                        : {
-                          backgroundColor: '#22222212',
-                        },
+                      {
+                        backgroundColor: 'white'
+                      },
                       { marginTop: 0, borderWidth: 0 },
                     ]}
                     size={30}
@@ -1044,9 +1040,9 @@ class AddUsersScreen extends Component {
             ]}
             editable={this.state.medicalAIDName !== '' && this.state.medicalAIDName !== null}
             placeholder={'Medical AID Number'}
-            value={this.state.medicalAIDNumber}
+            value={this.state.medicalAIDNumber ? String(this.state.medicalAIDNumber) : ''}
             onChangeText={medicalAIDNumber => {
-              this.setState({ medicalAIDNumber });
+              this.setState({ medicalAIDNumber: medicalAIDNumber ? String(medicalAIDNumber) : '' });
             }}
             placeholderTextColor={Constants.COLOR.FONT_HINT}
             autoCapitalize={'none'}
@@ -1491,11 +1487,11 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'Code'}
             editable={!this.state.isOtpVerified}
-            value={this.state.userOTP}
+            value={this.state.userOTP ? String(this.state.userOTP) : ''}
             keyboardType="number-pad"
             onChangeText={userOTP => {
               this.setState({
-                userOTP: userOTP.replace(/[^0-9]/g, ''),
+                userOTP: userOTP ? userOTP.replace(/[^0-9]/g, '') : '',
               });
             }}
             placeholderTextColor={Constants.COLOR.FONT_HINT}
@@ -1726,11 +1722,11 @@ class AddUsersScreen extends Component {
             ]}
             placeholder={'Code'}
             editable={!this.state.isOtpVerified}
-            value={this.state.userOTP}
+            value={this.state.userOTP ? String(this.state.userOTP) : ''}
             keyboardType="number-pad"
             onChangeText={userOTP => {
               this.setState({
-                userOTP: userOTP.replace(/[^0-9]/g, ''),
+                userOTP: userOTP ? userOTP.replace(/[^0-9]/g, '') : '',
               });
             }}
             placeholderTextColor={Constants.COLOR.FONT_HINT}

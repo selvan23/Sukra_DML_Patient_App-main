@@ -28,6 +28,7 @@ import {connect} from 'react-redux';
 // import {Actions} from 'react-native-router-flux';
 import DeviceInfo from 'react-native-device-info';
 import {checkNetworkConnection} from '../actions/NetworkAction';
+import {getNotificationCount} from '../actions/NotificationActions';
 import Constants from '../util/Constants';
 import Utility from '../util/Utility';
 import Spinner from 'react-native-spinkit';
@@ -95,9 +96,11 @@ class SplashScreen extends Component {
     setInAppNotification: PropTypes.func,
     setVisitTimeRequired: PropTypes.func,
     setPasswordPolicy: PropTypes.func,
+    getNotificationCount: PropTypes.func,
     currency: PropTypes.string,
     firmName: PropTypes.string,
     firmNo: PropTypes.string,
+    mobileNo: PropTypes.string,
     isNetworkConnectivityAvailable: PropTypes.bool,
   };
 
@@ -139,6 +142,7 @@ class SplashScreen extends Component {
       }
     }, 100);
   }
+
 
   _callAppConfigAPI = () => {
     this.props.configAPICall((isSuccess, dataJSON) => {
@@ -285,6 +289,10 @@ class SplashScreen extends Component {
       );
       if (isLoggedInValue !== null) {
         this.props.setMobileNo(mobileNo);
+        // Fetch notification count when app restarts
+        if (mobileNo) {
+          this.props.getNotificationCount(mobileNo);
+        }
       } else {
         this.props.setMobileNo('');
       }
@@ -628,6 +636,7 @@ const mapDispatchToProps = dispatch => {
       setInAppNotification,
       setVisitTimeRequired,
       setPasswordPolicy,
+      getNotificationCount,
     },
     dispatch,
   );

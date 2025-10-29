@@ -307,6 +307,9 @@ class BookingDetailsScreen extends Component {
             keyboardShouldPersistTaps={'handled'}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{flexGrow: 1}}
+            extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
             style={styles.mainContainer}>
             {this._renderBookingIDView()}
             {this._renderNameAddressView()}
@@ -460,7 +463,7 @@ class BookingDetailsScreen extends Component {
           {this.props.bookingDetailData.Booking_Type_Desc !== 'Direct Visit' ? (
             <>
               <Text style={[styles.bookingIdText, {marginTop: 5}]}>
-                Booking ID12345: {this.props.bookingDetailData.Booking_No}
+                Booking ID: {this.props.bookingDetailData.Booking_No}
               </Text>
               <View>{this._renderSampleId()}</View>
             </>
@@ -498,7 +501,7 @@ class BookingDetailsScreen extends Component {
       return (
         <Text style={[styles.bookingIdText, {paddingVertical: 5}]}>
           {/* Sample ID: {this.props.bookingDetailData.SID_No} */}
-          Sample ID:12345 {`${firmNo}${year}${sid}`}
+          Sample ID: {`${firmNo}${year}${sid}`}
         </Text>
       );
     } else {

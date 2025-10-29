@@ -355,12 +355,12 @@ class LabTestSearch extends Component {
             style={styles.input}
             placeholder="Search"
             autoCapitalize={false}
-            value={this.state.searchValue}
+            value={this.state.searchValue ? String(this.state.searchValue) : ''}
             returnKeyType={'done'}
             underlineColorAndroid="transparent"
             autoFocus={true}
             onChangeText={searchValue => {
-              this.setState({searchValue});
+              this.setState({searchValue: searchValue ? String(searchValue) : ''});
 
               if (timerId) {
                 clearTimeout(timerId);

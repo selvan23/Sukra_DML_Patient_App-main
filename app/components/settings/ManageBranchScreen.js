@@ -63,6 +63,7 @@ class ManageBranchScreen extends Component {
       userName: '',
       selectedItem: [],
       btnBackDisabled: false,
+      defaultBranchName: '',
       emptyBranch: [
         {
           Branch_Name: 'Select Branch',
@@ -80,6 +81,7 @@ class ManageBranchScreen extends Component {
       ],
     };
   }
+  
 
   internetAlert(Message) {
     Alert.alert(
@@ -106,12 +108,22 @@ class ManageBranchScreen extends Component {
         .then(value => {
           this.setState({userName: value});
         });
+      
+      // Load default branch name from AsyncStorage
+      AsyncStorage.getItem(Constants.ASYNC.ASYNC_DEFAULT_BRANCH_NAME)
+        .then(branchName => {
+          if (branchName) {
+            this.setState({defaultBranchName: branchName});
+          }
+        });
+      
       this.props.invokeGetBranchDetail();
     } else {
       this.internetAlert(Constants.VALIDATION_MSG.NO_INTERNET);
     }
   }
   render() {
+    console.log('render', this.props.branchList, this.state);
     return this._renderScreens();
   }
   _renderScreens = () => {
@@ -208,12 +220,14 @@ class ManageBranchScreen extends Component {
   //   }
   // };
   _branchSelected = (Branch_Name, data) => {
+    console.log('branchSelected', Branch_Name, data);
     if (store.getState().deviceState.isNetworkConnectivityAvailable) {
       this.setState(
         {
           branchName: Branch_Name,
           firm_no: data.Firm_No,
           selectedItem: data,
+          defaultBranchName: Branch_Name,
         },
         () => {
           this._callDefaultBranch();
@@ -293,7 +307,7 @@ class ManageBranchScreen extends Component {
                 ? this.props.branchList
                 : this.state.emptyBranch
             }
-            value={this.state.branchName}
+            value={this.state.defaultBranchName}
             labelField="Branch_Name"
             valueField="Branch_Name"
             placeholder="Select Branch"

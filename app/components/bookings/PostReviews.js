@@ -17,6 +17,8 @@ import {
   StyleSheet,
   Dimensions,
   TouchableOpacity,
+  Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import PropTypes from 'prop-types';
 import Utility from '../../util/Utility';
@@ -33,11 +35,17 @@ const deviceHeight = Utility.isiPhoneX()
   : Dimensions.get('window').height;
 
 class PostReviews extends Component {
+  constructor(props) {
+    super(props);
+    this.textInputRef = React.createRef();
+  }
+  
   state = {
     textInput: '',
     isShowFeedBack: false,
     postBtnClicked: false,
   };
+  
   static propTypes = {
     isPostReviewLoading: PropTypes.bool,
     invokePostReviews: PropTypes.func,
@@ -83,32 +91,47 @@ class PostReviews extends Component {
       );
     } else {
       return (
-        <View style={styles.mainView}>
-          <Text style={styles.headingText}>Post your Review</Text>
-          <View style={[styles.commentMainView]}>
-            <TextInput
-              style={styles.commentTextView}
-              multiline={true}
-              onChangeText={username => this.setState({textInput: username})}
-              value={this.state.textInput}
-            />
-            <TouchableOpacity
-              disabled={this.state.postBtnClicked}
-              onPress={() => {
-                this._onPostPress(this.state.textInput);
-                this.setState({
-                  postBtnClicked: true,
-                });
-                setTimeout(() => {
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{flex: 1}}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+          <View style={styles.mainView}>
+            <Text style={styles.headingText}>Post your Review</Text>
+            <View style={[styles.commentMainView]}>
+              <TextInput
+                ref={this.textInputRef}
+                style={styles.commentTextView}
+                multiline={true}
+                onChangeText={username => this.setState({textInput: username})}
+                value={this.state.textInput}
+                onFocus={() => {
+                  // Additional handling for Android 15
+                  if (Platform.OS === 'android') {
+                    setTimeout(() => {
+                      this.textInputRef.current?.focus();
+                    }, 100);
+                  }
+                }}
+                textAlignVertical="top"
+              />
+              <TouchableOpacity
+                disabled={this.state.postBtnClicked}
+                onPress={() => {
+                  this._onPostPress(this.state.textInput);
                   this.setState({
-                    postBtnClicked: false,
+                    postBtnClicked: true,
                   });
-                }, 1000);
-              }}>
-              <Text style={styles.submitView}>Post</Text>
-            </TouchableOpacity>
+                  setTimeout(() => {
+                    this.setState({
+                      postBtnClicked: false,
+                    });
+                  }, 1000);
+                }}>
+                <Text style={styles.submitView}>Post</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       );
     }
   }

@@ -65,17 +65,12 @@ class LoginScreen extends Component {
 
 
   componentDidMount() {
-    // console.log('Adding back handler in LoginScreen');
-    console.log('isFocused LoginScreen:', this.props.isFocused);
-    this.backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      this.handleBackButton
-    );
+    // Disabled individual BackHandler - using global handler instead
+    console.log('LoginScreen mounted - using global BackHandler');
   }
 
   componentWillUnmount() {
-    console.log('Removing back handler in LoginScreen');
-    if (this.backHandler) this.backHandler.remove();
+    console.log('LoginScreen unmounted');
   }
 
   handleBackButton = () => {
@@ -147,7 +142,7 @@ class LoginScreen extends Component {
             <Text style={styles.placeholder}>Username</Text>
             <TextInput
               style={styles.inputs}
-              placeholder="Enter the Mobile Number"
+              placeholder="Enter the Phone Number"
               placeholderTextColor={Constants.COLOR.FONT_HINT}
               value={this.state.phoneNumber}
               editable={true}
@@ -226,7 +221,7 @@ class LoginScreen extends Component {
                 {`Version: ${DeviceInfo.getVersion()}`}
                 {/* {`Version: ${DeviceInfo.getVersion()}(${DeviceInfo.getBuildNumber()})`} */}
               </Text>
-              <Text style={styles.version}>Powered by SUKRAAaa</Text>
+              <Text style={styles.version}>Powered by SUKRAA</Text>
             </View>
 
             <TouchableOpacity
@@ -361,8 +356,8 @@ class LoginScreen extends Component {
   _navigateRegistrationScreen() {
     // if (Actions.currentScene === currentScene) {
       // Actions.RegisterScreen();
-      // navigate('RegisterScreen');
-      this.props.navigation.navigate('RegisterScreen');
+      navigate('RegisterScreen');
+      // this.props.navigation.navigate('RegisterScreen');
 
     // }
   }

@@ -75,7 +75,7 @@ const chartConfig = {
   backgroundGradientFrom: 'white',
   backgroundGradientTo: 'white',
   decimalPlaces: 0,
-  fontSize: 6,
+  fontSize: 1,
   color: (opacity = 2) => `rgba(0, 0, 0, ${opacity})`,
   labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
   style: {marginLeft: 20},
@@ -163,7 +163,7 @@ class TrendsScreen extends Component {
             x={x + 5}
             y={y + 30}
             fill="black"
-            fontSize="16"
+            fontSize="10"
             fontWeight="bold"
             textAnchor="middle">
             {dataSets[index]}
@@ -314,7 +314,7 @@ class TrendsScreen extends Component {
                   this.props.serviceValue.No_Of_Decimal !== null
                     ? this.props.serviceValue.No_Of_Decimal
                     : 0,
-                fontSize: 1,
+                fontSize: 0.5,
                 color: (opacity = 2) => `rgba(0, 0, 0, ${opacity})`,
                 labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
                 style: {paddingLeft: 10},
@@ -390,7 +390,7 @@ class TrendsScreen extends Component {
                 this.props.serviceValue.No_Of_Decimal !== null
                   ? this.props.serviceValue.No_Of_Decimal
                   : 0,
-              fontSize: 6,
+              fontSize: 1,
               color: (opacity = 2) => `rgba(0, 0, 0, ${opacity})`,
               labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
               style: {marginLeft: 20},
@@ -402,7 +402,7 @@ class TrendsScreen extends Component {
                     // height: 24,
                     // width: 24,
                     position: 'absolute',
-                    top: y + 6, // <--- relevant to height / width (
+                    top: y + 1, // <--- relevant to height / width (
                     left: x, // <--- width / 2
                   }}>
                   <Text style={{fontWeight: 'bold'}}>{indexData}</Text>

@@ -18,7 +18,7 @@ import {
   FlatList,
   TouchableOpacity,
 } from 'react-native';
-import {Rating, AirbnbRating} from 'react-native-ratings';
+import {Rating} from 'react-native-ratings';
 import PropTypes from 'prop-types';
 import Utility from '../../util/Utility';
 import Constants from '../../util/Constants';
@@ -95,28 +95,30 @@ class RatingsView extends Component {
       <View style={styles.mainView}>
         <View style={styles.innerView}>
           <Text style={styles.titleText}>{this.state.titleText}</Text>
-          <AirbnbRating
-            style={styles.ratingStyle}
-            count={5}
-            size={20}
-            showRating={false}
-            isDisabled={
-              this.state.isShowProps
-                ? this.props.phlebRatingValue > 0
-                : this.state.phlebRatingValue > 0
-            }
-            // selectedColor={'#126DEF'}
-            selectedColor={Constants.COLOR.THEME_COLOR}
-            defaultRating={
-              this.state.isShowProps
-                ? this.props.phlebRatingValue
-                : this.state.phlebRatingValue
-            }
-            onFinishRating={Number => {
-              this.setState({phlebRatingValue: Number});
-              this._onPressRating(Number);
-            }}
-          />
+          <View style={styles.ratingContainer}>
+            <Rating
+              type="custom"
+              ratingCount={5}
+              imageSize={30}
+              showRating={false}
+              readonly={
+                this.state.isShowProps
+                  ? this.props.phlebRatingValue > 0
+                  : this.state.phlebRatingValue > 0
+              }
+              ratingColor={Constants.COLOR.THEME_COLOR}
+              tintColor={'#F5F5F5'}
+              startingValue={
+                this.state.isShowProps
+                  ? this.props.phlebRatingValue
+                  : this.state.phlebRatingValue
+              }
+              onFinishRating={ratingValue => {
+                this._onPressRating(ratingValue);
+              }}
+              style={{paddingVertical: 10}}
+            />
+          </View>
         </View>
         {this._renderProfileImage()}
       </View>
@@ -166,11 +168,13 @@ class RatingsView extends Component {
 }
 
 const styles = StyleSheet.create({
-  mainView: {marginTop: 15},
+  mainView: {marginTop: 15, borderWidth: 0, overflow: 'hidden'},
   innerView: {
     backgroundColor: '#F5F5F5',
     paddingVertical: 20,
     paddingHorizontal: 5,
+    borderWidth: 0,
+    overflow: 'hidden',
   },
   titleText: {
     textAlign: 'center',
@@ -178,6 +182,12 @@ const styles = StyleSheet.create({
     fontSize: Constants.FONT_SIZE.SM,
     marginBottom: 10,
     marginTop: 10,
+  },
+  ratingContainer: {
+    alignSelf: 'center',
+    width: 180,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   ratingStyle: {},
   profileImage: {
