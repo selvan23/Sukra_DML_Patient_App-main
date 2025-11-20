@@ -26,6 +26,7 @@ class SummaryBottom extends Component {
   }
 
   _renderSubTotal = () => {
+    console.log("rendersubtotal bottom props", this.props); 
     const { cartAmount = 0, data = 0, totalVatAmount = 0, totalBillAmount = 0, totalMedicalAidAmount = 0, patientDue = 0, discountAmount = 0, netAmount = 0, source = null } = this.props;
     let size = Object.keys(data).length;
     const subTotal = parseFloat(cartAmount);
@@ -104,6 +105,7 @@ class SummaryBottom extends Component {
                   html={patientDue.toFixed(2)}
                 /> */}
                 <Text style={styles.cartItemText}>{patientDue.toFixed(2)}</Text>
+           
               </View>
             </View>
 
@@ -227,6 +229,7 @@ class SummaryBottom extends Component {
                 baseFontStyle={styles.cartItemText}
                 html={patientDue.toFixed(2)}
               /> */}
+        
               <Text style={styles.cartItemText}>{patientDue.toFixed(2)}</Text>
             </View>
           </View>

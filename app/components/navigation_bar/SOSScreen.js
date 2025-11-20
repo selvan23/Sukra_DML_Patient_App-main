@@ -18,6 +18,8 @@ import {
   Dimensions,
   TouchableOpacity,
   Alert,
+  Platform,
+  Linking,
 } from 'react-native';
 import LoadingScreen from '../common/LoadingScreen';
 import Constants from '../../util/Constants';
@@ -60,7 +62,9 @@ class SOSScreen extends Component {
       longitude: '',
       isYesButtonClicked: false,
       isNoButtonClicked: false,
+      locationRetryCount: 0,
     };
+    this.watchId = null;
   }
 
   enableLocationAlert() {
@@ -117,6 +121,14 @@ class SOSScreen extends Component {
     Geocoder.init('AIzaSyB8y-N2RY-L2CxUEVppb2D8L8YxDi1xHUA', {
       language: 'en',
     });
+  }
+
+  componentWillUnmount() {
+    // Clean up watch position if active
+    if (this.watchId !== null) {
+      Geolocation.clearWatch(this.watchId);
+      this.watchId = null;
+    }
   }
 
   render() {
@@ -190,20 +202,32 @@ class SOSScreen extends Component {
         isYesButtonClicked: true,
       });
 
+      // Show loading immediately when user clicks Yes
+      this.props.showSosLoading();
+
       //Check Location is enable or not
       if (Platform.OS === 'android') {
-        {
           promptForEnableLocationIfNeeded({
             interval: 10000,
             fastInterval: 5000,
           })
             .then(data => {
+            console.log('Location enabled successfully', data);
+            // Add delay before getting location to ensure GPS is ready
+            // Motorola devices need more time to initialize GPS
+            setTimeout(() => {
               this._getCurrentLocationHandler();
+            }, 2000);
             })
             .catch(err => {
-              console.log(err);
-            });
-        }
+            console.log('Location enabler error:', err);
+            // Still try to get location even if prompt fails
+            // This helps on devices where location is already enabled
+            // Add same delay to allow GPS initialization
+            setTimeout(() => {
+              this._getCurrentLocationHandler();
+            }, 1500);
+          });
       } else {
         this._onPressUseCurrentLocation();
       }
@@ -222,32 +246,225 @@ class SOSScreen extends Component {
     this._getCurrentLocationHandler();
   };
 
-  // getCurrent Location
+  // getCurrent Location with retry mechanism for Motorola devices
   _getCurrentLocationHandler = () => {
+    // First, try to get last known location immediately (works on Motorola)
+    console.log('Trying to get last known location first...');
+    
     Geolocation.getCurrentPosition(
       pos => {
-        console.log('_getCurrentLocationHandler pos', pos);
-
-        this.props.showSosLoading();
+        console.log('Got cached/last known location:', pos);
+        // Reset retry count
+        this.setState({ locationRetryCount: 0 });
+        
+        // Loading is already shown, just get address
         this.getAddress(pos.coords.latitude, pos.coords.longitude);
       },
       err => {
-        console.log('_getCurrentLocationHandler err', err);
-        this.props.hideSosLoading();
-        if (err.code === 1) {
-          this.enablePermissionAlert();
-        }
-        //Check enable Location on IOS
-        if (Platform.OS === 'ios') {
-          if (err.code === 2) {
-            this.enableLocationAlert();
-          }
-        }
+        console.log('Last known location failed, trying fresh location...', err);
+        // If last known fails, try getting fresh location
+        this._getCurrentLocationWithRetry();
       },
       {
         enableHighAccuracy: false,
-        timeout: 200000,
-        maximumAge: 10000,
+        timeout: 5000,
+        maximumAge: 300000, // Accept location up to 5 minutes old
+      },
+    );
+  };
+
+  _getCurrentLocationWithRetry = () => {
+    const maxRetries = 2;
+    const currentRetry = this.state.locationRetryCount;
+    
+    console.log(`Attempting to get fresh location - Retry: ${currentRetry}/${maxRetries}`);
+    
+    // Always use low accuracy on Motorola (network-based, much faster)
+    const useHighAccuracy = false;
+    // Shorter timeouts for network-based location
+    const timeout = 10000;
+    
+    Geolocation.getCurrentPosition(
+      pos => {
+        console.log('_getCurrentLocationWithRetry success:', pos);
+        // Clear any watch position
+        if (this.watchId !== null) {
+          Geolocation.clearWatch(this.watchId);
+          this.watchId = null;
+        }
+        
+        // Reset retry count
+        this.setState({ locationRetryCount: 0 });
+        
+        // Loading is already shown, just get address
+        this.getAddress(pos.coords.latitude, pos.coords.longitude);
+      },
+      err => {
+        console.log('_getCurrentLocationWithRetry err', err);
+        console.log('Error code:', err.code, 'Message:', err.message);
+        
+        if (err.code === 1) {
+          // Permission denied
+          this.props.hideSosLoading();
+          this.setState({ locationRetryCount: 0 });
+          this.enablePermissionAlert();
+          return;
+        }
+        
+        //Check enable Location on IOS
+        if (Platform.OS === 'ios' && err.code === 2) {
+          this.props.hideSosLoading();
+          this.setState({ locationRetryCount: 0 });
+            this.enableLocationAlert();
+          return;
+        }
+        
+        // Handle timeout or unavailable (common on Motorola devices)
+        if (Platform.OS === 'android' && (err.code === 3 || err.code === 2)) {
+          console.log(`Location ${err.code === 3 ? 'timeout' : 'unavailable'} on retry ${currentRetry}`);
+          
+          // Try retry
+          if (currentRetry < maxRetries) {
+            this.setState({ locationRetryCount: currentRetry + 1 }, () => {
+              console.log(`Retrying with different settings...`);
+              setTimeout(() => {
+                this._getCurrentLocationWithRetry();
+              }, 1000);
+            });
+          } else {
+            // All retries failed, try watchPosition as last resort
+            console.log('All getCurrentPosition retries failed, trying watchPosition...');
+            this._tryWatchPosition();
+          }
+          return;
+        }
+        
+        // Unknown error
+        this.props.hideSosLoading();
+        this.setState({ locationRetryCount: 0 });
+        Alert.alert(
+          Constants.ALERT.TITLE.ERROR,
+          'Unable to get location. Please ensure location services are enabled and try again.',
+          [{ text: Constants.ALERT.BTN.OK }],
+          { cancelable: false },
+        );
+      },
+      {
+        enableHighAccuracy: useHighAccuracy,
+        timeout: timeout,
+        maximumAge: 1000,
+        forceRequestLocation: true,
+        showLocationDialog: true,
+      },
+    );
+  };
+
+  // Fallback method using watchPosition for Motorola devices  
+  _tryWatchPosition = () => {
+    console.log('Trying watchPosition with network-based location (no GPS required)...');
+    let watchTimeout;
+    let locationReceived = false;
+    
+    this.watchId = Geolocation.watchPosition(
+      pos => {
+        console.log('watchPosition success:', pos);
+        
+        // Prevent multiple callbacks
+        if (locationReceived) {
+          return;
+        }
+        locationReceived = true;
+        
+        // Clear the timeout
+        if (watchTimeout) {
+          clearTimeout(watchTimeout);
+        }
+        
+        // Clear the watch
+        if (this.watchId !== null) {
+          Geolocation.clearWatch(this.watchId);
+          this.watchId = null;
+        }
+        
+        // Reset retry count
+        this.setState({ locationRetryCount: 0 });
+        
+        // Loading is already shown, just get address
+        this.getAddress(pos.coords.latitude, pos.coords.longitude);
+      },
+      err => {
+        console.log('watchPosition error:', err);
+        // Don't handle errors here, let the timeout handle it
+      },
+      {
+        enableHighAccuracy: false, // Use network/WiFi location (works indoors)
+        timeout: 60000, // Extended timeout
+        maximumAge: 10000, // Accept cached locations
+        distanceFilter: 0,
+        interval: 1000, // Check every second
+        fastestInterval: 500,
+      },
+    );
+    
+    // Extended timeout for watchPosition (45 seconds for network location)
+    watchTimeout = setTimeout(() => {
+      console.log('watchPosition timeout - trying one more fallback...');
+      if (this.watchId !== null) {
+        Geolocation.clearWatch(this.watchId);
+        this.watchId = null;
+      }
+      
+      // Last resort: try to get ANY location with very old cache
+      this._tryLastResortLocation();
+    }, 45000);
+  };
+
+  // Absolute last resort - accept very old cached location
+  _tryLastResortLocation = () => {
+    console.log('Last resort: trying to get any cached location (even old)...');
+    
+    Geolocation.getCurrentPosition(
+      pos => {
+        console.log('Last resort location found:', pos);
+        this.setState({ locationRetryCount: 0 });
+        
+        // Loading is already shown, just get address
+        this.getAddress(pos.coords.latitude, pos.coords.longitude);
+      },
+      err => {
+        console.log('Last resort also failed:', err);
+        this.props.hideSosLoading();
+        this.setState({ locationRetryCount: 0 });
+        
+        // Final failure - show detailed error
+        Alert.alert(
+          Constants.ALERT.TITLE.ERROR,
+          'Cannot get your location. Please:\n\n' +
+          '1. Enable "High Accuracy" mode in Location Settings\n' +
+          '2. Ensure WiFi is ON (helps with location)\n' +
+          '3. Go outdoors or near a window\n' +
+          '4. Make sure Google Play Services is updated\n\n' +
+          'For Motorola devices, you may need to restart location services in Settings.',
+          [
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                if (Platform.OS === 'ios') {
+                  Linking.openURL('app-settings:');
+                } else {
+                  Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS');
+                }
+              },
+            },
+            { text: 'Cancel' },
+          ],
+          { cancelable: true },
+        );
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 5000,
+        maximumAge: 600000, // Accept location up to 10 minutes old
       },
     );
   };
@@ -367,6 +584,15 @@ class SOSScreen extends Component {
           console.log('geocoder error');
           console.log('geocoder err ::', JSON.stringify(error));
           console.warn(error);
+          this.props.hideSosLoading();
+          
+          // Show user-friendly error message
+          Alert.alert(
+            Constants.ALERT.TITLE.ERROR,
+            'Unable to get your address. Please check your internet connection and location services.',
+            [{ text: Constants.ALERT.BTN.OK }],
+            { cancelable: false },
+          );
         });
     } catch (e) {
       console.log('Error, ', e);

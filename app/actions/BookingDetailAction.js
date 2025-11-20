@@ -15,6 +15,7 @@ import { handleError, handleErrorSplash } from './NetworkAction';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const invokeBookingDetailList = (postData, callback) => {
+  console.log("invokeBookingDetailList", AsyncStorage.configUri);
   return dispatch => {
     dispatch(showBookingDetailLoading());
 

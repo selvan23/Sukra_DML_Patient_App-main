@@ -26,10 +26,10 @@ export const getUserListDetails = (phoneNumber, callback) => {
           } else {
             callback(false);
             if (response.Message[0].Message != null) {
-              Utility.showAlert(
-                Constants.ALERT.TITLE.ERROR,
-                response.Message[0].Message,
-              );
+              // Utility.showAlert(
+              //   Constants.ALERT.TITLE.ERROR,
+              //   response.Message[0].Message,
+              // );
               return dispatch({
                 type: Constants.ACTIONS.GET_USER_LIST_DETAILS,
                 payload: [],

@@ -121,9 +121,19 @@ class TrendsScreen extends Component {
       },
       isDataPointClicked: false,
       refreshing: false,
+      dimensions: Dimensions.get('window'),
     };
+    this.dimensionsChangeHandler = null;
   }
   async componentDidMount() {
+    // Add dimensions change listener for orientation changes
+    this.dimensionsChangeHandler = Dimensions.addEventListener(
+      'change',
+      ({window}) => {
+        this.setState({dimensions: window});
+      },
+    );
+
     const userName = await AsyncStorage.getItem(
       Constants.ASYNC.ASYNC_PHONE_NUMBER,
     );
@@ -152,6 +162,13 @@ class TrendsScreen extends Component {
         });
       }
     });
+  }
+
+  componentWillUnmount() {
+    // Remove dimensions change listener
+    if (this.dimensionsChangeHandler) {
+      this.dimensionsChangeHandler.remove();
+    }
   }
 
   renderDotContent = ({x, y, index}) => {
@@ -262,6 +279,15 @@ class TrendsScreen extends Component {
     );
     let dataSets = arrdata.datasets[0].data;
     console.log('array data,, ', JSON.stringify(arrdata));
+    
+    // Get current screen dimensions for responsive spacing
+    const currentWidth = this.state.dimensions.width;
+    const currentHeight = this.state.dimensions.height;
+    const isLandscape = currentWidth > currentHeight;
+    const chartHeight = currentHeight / 3;
+    // Calculate responsive offset based on chart height
+    const labelOffset = isLandscape ? -15 : -22;
+    
     return (
       <View style={{}}>
         {arrdata.datasets[0].data.length >= 5 ? (
@@ -289,7 +315,7 @@ class TrendsScreen extends Component {
               data={arrdata}
               width={arrdata.datasets[0].data.length * 120}
               withVerticalLabels={true}
-              height={deviceHeight / 3}
+              height={chartHeight}
               withDots={true}
               segments={0}
               withShadow={false}
@@ -331,7 +357,7 @@ class TrendsScreen extends Component {
                       // height: 24,
                       // width: 24,
                       position: 'absolute',
-                      top: y + 6, // <--- relevant to height / width (
+                      top: y + labelOffset, // <--- Responsive spacing based on orientation
                       left: x, // <--- width / 2
                     }}>
                     <Text style={{fontWeight: 'bold'}}>{indexData}</Text>
@@ -362,10 +388,10 @@ class TrendsScreen extends Component {
             // }}
             style={{margin: 10}}
             data={arrdata}
-            width={deviceWidth - 20}
+            width={currentWidth - 20}
             withVerticalLabels={true}
             withHorizontalLabels={true}
-            height={deviceHeight / 3}
+            height={chartHeight}
             withDots={true}
             segments={0}
             withShadow={false}
@@ -402,10 +428,10 @@ class TrendsScreen extends Component {
                     // height: 24,
                     // width: 24,
                     position: 'absolute',
-                    top: y + 1, // <--- relevant to height / width (
+                    top: y + labelOffset, // <--- Responsive spacing based on orientation
                     left: x, // <--- width / 2
                   }}>
-                  <Text style={{fontWeight: 'bold'}}>{indexData}</Text>
+                  <Text style={{fontWeight: 'bold',fontSize: 10}}>{indexData}</Text>
                 </View>
               );
             }}

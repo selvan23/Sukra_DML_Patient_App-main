@@ -40,10 +40,17 @@ class PaymentWebView extends Component {
   constructor(props) {
     super(props);
     const params = this.props.route.params;
+    
+    // Safety check for paymentDetails
+    let paymentDetails = params.paymentDetails || [];
+    if (!Array.isArray(paymentDetails)) {
+      paymentDetails = [];
+    }
+    
     this.state = {
       sent: false,
       isPaymentSuccess: false,
-      paymentDetails: params.paymentDetails,
+      paymentDetails: paymentDetails,
       isPayNow: params.isPayNow,
       url: params.url,
       Amount_Payable: params.Amount_Payable,
@@ -140,11 +147,28 @@ class PaymentWebView extends Component {
 
   //render WebView
   _renderWebView = () => {
+    // Safety check for paymentDetails and redirectUrl
+    const paymentDetails = this.state.paymentDetails || [];
+    const hasValidPaymentDetails = Array.isArray(paymentDetails) && 
+                                   paymentDetails.length > 0 && 
+                                   paymentDetails[0] && 
+                                   paymentDetails[0].redirectUrl;
+    
+    if (!hasValidPaymentDetails) {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 16, color: 'red', textAlign: 'center', padding: 20 }}>
+            Payment URL not available. Please try again.
+          </Text>
+        </View>
+      );
+    }
+    
     return (
       <View style={{ flex: 1 }}>
         <WebView
           style={{ overflow: 'scroll' }}
-          source={{ uri: this.state.paymentDetails[0].redirectUrl }}
+          source={{ uri: paymentDetails[0].redirectUrl }}
           // source={{
           //   uri: `${url}${amount}${'&InvoiceNo='}${
           //     this.state.InvoiceNumber

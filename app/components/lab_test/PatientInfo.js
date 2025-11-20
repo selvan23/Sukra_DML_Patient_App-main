@@ -520,6 +520,7 @@ class PatientInfo extends Component {
           // extraData={this.state.selectedItem}
           renderItem={this.refererDetailList}
           ItemSeparatorComponent={this.renderSeparator}
+          showsHorizontalScrollIndicator={false}
         />
       );
     }
@@ -540,6 +541,8 @@ class PatientInfo extends Component {
           renderItem={this.refererInfoList}
           ItemSeparatorComponent={this.renderSeparator}
           keyboardShouldPersistTaps={'handled'}
+
+          showsHorizontalScrollIndicator={false}
         />
       );
     } else {
@@ -564,6 +567,8 @@ class PatientInfo extends Component {
           // extraData={this.state.selectedItem}
           renderItem={this.refererPhysicansDetailList}
           ItemSeparatorComponent={this.renderSeparator}
+
+          showsHorizontalScrollIndicator={false}
         />
       );
     }
@@ -585,6 +590,8 @@ class PatientInfo extends Component {
           // extraData={this.state.selectedItem}
           renderItem={this.refererPhysicansList}
           ItemSeparatorComponent={this.renderSeparator}
+  
+          showsHorizontalScrollIndicator={false}
         />
       );
     } else {
@@ -601,6 +608,9 @@ class PatientInfo extends Component {
         keyboardShouldPersistTaps={'handled'}
         contentContainerStyle={{ flexGrow: 1 }}
         showsHorizontalScrollIndicator={false}
+        extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
         >
         <LabTestHeader selectValue={1} />
         <View style={styles.titleView}>
@@ -1289,6 +1299,8 @@ class PatientInfo extends Component {
               horizontal={true}
               renderItem={this.userInfoList}
               ItemSeparatorComponent={this.renderSeparator}
+       
+              showsHorizontalScrollIndicator={false}
             />
             {this._renderPatientName()}
           </View>
@@ -1390,6 +1402,8 @@ class PatientInfo extends Component {
             extraData={this.state.selectedItem}
             renderItem={this.addressList}
             ItemSeparatorComponent={this.renderSeparator}
+
+            showsHorizontalScrollIndicator={false}
           />
         );
       } else {

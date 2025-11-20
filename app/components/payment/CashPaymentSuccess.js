@@ -16,6 +16,7 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
+  BackHandler,
 } from 'react-native';
 import BookDetails from '../payment/BookDetails';
 import ButtonHome from '../common/ButtonHome';
@@ -78,7 +79,17 @@ class CashPaymentSuccess extends Component {
     };
   }
 
+  componentDidMount() {
+    this.backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+      navigate('homeTabBar');
+      return true; // Prevent default back behavior
+    });
+  }
+
   componentWillUnmount() {
+    if (this.backHandler) {
+      this.backHandler.remove();
+    }
     //clearing the previous saved data
     this.props.setSelectedUserAddress('');
     this.props.setSelectedPatient('');  
@@ -241,10 +252,12 @@ class CashPaymentSuccess extends Component {
 
   _amountPaidView = () => {
     const { arrApplyPromoDetails } = this.props;
+
     let patientDue = 0;
     if (this.props.sampleCollectionArr.length > 0) {      
-      let totalVatAmount = 0, totalBillAmount = 0, totalMedicalAidAmount = 0, patientDue = 0, discountAmount = 0, netAmount = 0;
+      let totalVatAmount = 0, totalBillAmount = 0, totalMedicalAidAmount = 0, patientDue = 0, discountAmount = 0, netAmount = 0; 
       let sampleCollectionCharge = 0;
+
       this.props.sampleCollectionArr.map(data => {
         console.log("data test", data);
         console.log("Currency : ", this.props.currency);
@@ -263,6 +276,7 @@ class CashPaymentSuccess extends Component {
         if (data.hasOwnProperty('T_Discount_Amount')) {
           discountAmount += data['T_Discount_Amount'];
         }
+
         if (data.hasOwnProperty('T_Net_Amount')) {
           netAmount += data['T_Net_Amount'];
         } 

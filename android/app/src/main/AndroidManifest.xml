@@ -86,6 +86,17 @@
       <meta-data
          android:name="com.google.android.geo.API_KEY"
          android:value="AIzaSyB8y-N2RY-L2CxUEVppb2D8L8YxDi1xHUA"/>
+      <!-- Support for 16KB page alignment on newer Android devices -->
+      <meta-data
+         android:name="android.max_aspect_ratio"
+         android:value="2.4" />
+      <!-- Enable 16KB page size compatibility -->
+      <meta-data
+         android:name="android.enable_16kb_pages"
+         android:value="${enableAndroid16kbPages}" />
+      <meta-data
+         android:name="android.enable_16kb_pages_gms"
+         android:value="${enableAndroid16kbPagesGms}" />
         <uses-library android:name="org.apache.http.legacy" android:required="false"/>
 
     </application>

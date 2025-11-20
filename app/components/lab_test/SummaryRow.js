@@ -82,7 +82,7 @@ class SummaryRow extends Component {
         <Text
           style={[{color: Constants.COLOR.LAB_SUMMARY_TEXT, fontSize: Constants.FONT_SIZE.M}]}
         >
-          {this.props.currency + ' ' + this.props.rowData.Amount.toFixed(2)}
+          {this.props.currency + ' ' + this.props.rowData?.Amount?.toFixed(2)}
         </Text>
       </View>
     );

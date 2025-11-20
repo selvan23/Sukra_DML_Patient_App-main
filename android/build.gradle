@@ -3,25 +3,53 @@
 buildscript {
     ext {
         buildToolsVersion = "35.0.0"
-        minSdkVersion = 24
+        minSdkVersion = 31
         compileSdkVersion = 35
         targetSdkVersion = 35
 
         // We use NDK 23 which has both M1 support and is the side-by-side NDK version from AGP.
-        ndkVersion = "27.1.12297006"
+        ndkVersion = "28.0.12433566"
         kotlinVersion = "2.0.21"
+        
+        // Fix for react-native-gesture-handler
+        REACT_NATIVE_NODE_MODULES_DIR = file("../node_modules/react-native").absolutePath
     }
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:8.6.0")
+        classpath('com.android.tools.build:gradle:8.9.3')
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
-        classpath 'com.google.gms:google-services:4.4.0'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.1'
+        // classpath 'com.google.gms:google-services'  // Disabled due to SSL issues
+        // classpath 'com.google.firebase:firebase-crashlytics-gradle'  // Disabled due to SSL issues
     }
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Fix for react-native-gesture-handler not finding React Native
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://www.jitpack.io" }
+        maven { url "https://maven.google.com" }
+        
+        // React Native and Flipper
+        maven { url("https://s01.oss.sonatype.org/content/repositories/snapshots/") }
+    }
+    
+    // Ensure all projects use the same React Native directory
+    ext {
+        reactNativeDir = file("../node_modules/react-native")
+        // Function to resolve React Native directory for gesture handler compatibility
+        resolveReactNativeDirectory = {
+            return file("../node_modules/react-native")
+        }
+    }
+    
+    // 16KB PAGE SIZE FIX - Add this configuration
+
+}

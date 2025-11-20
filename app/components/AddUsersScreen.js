@@ -1927,6 +1927,9 @@ class AddUsersScreen extends Component {
           keyboardShouldPersistTaps={'handled'}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{flexGrow: 1}}
+            extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
         >
           <View
             style={{

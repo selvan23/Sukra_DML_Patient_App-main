@@ -16,6 +16,7 @@ import {
   Image,
   FlatList,
   TouchableOpacity,
+  BackHandler,
 } from 'react-native';
 import SummaryRow from '../lab_test/SummaryRow';
 import Constants from '../../util/Constants';
@@ -97,9 +98,18 @@ class OnlinePaymentSuccess extends Component {
         }
       },
     );
+    
+    // Handle Android hardware back button
+    this.backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+      navigate('homeTabBar');
+      return true; // Prevent default back behavior
+    });
   }
 
   componentWillUnmount() {
+    if (this.backHandler) {
+      this.backHandler.remove();
+    }
     //clearing the previous saved data
     this.props.setSelectedUserAddress('');
     this.props.setSelectedPatient('');

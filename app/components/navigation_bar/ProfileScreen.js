@@ -743,7 +743,13 @@ console.log("firstName", this.state);
           </TouchableOpacity>
         </View>
         <View style={styles.divider} />
-        <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'} style={styles.ScrollContainer}>
+        <KeyboardAwareScrollView 
+          keyboardShouldPersistTaps={'handled'} 
+          style={styles.ScrollContainer}
+          extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+          enableOnAndroid={true}
+          enableAutomaticScroll={true}
+        >
           <TouchableOpacity style={styles.editTextView}>
             <Text
               style={styles.editText}

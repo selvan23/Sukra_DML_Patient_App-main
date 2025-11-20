@@ -80,6 +80,7 @@ export const searchLabTest = (
         dispatch(hideLabTestSearchLoading());
 
         if (response.Code === 200) {
+          console.log("response",response,getState().labTestState);
           var jsonArray = response.Message;
           let cartArray = [...getState().labTestState.cartArray];
 
@@ -120,10 +121,12 @@ export const addItemToCart = (item, option) => {
   console.log("addItemtoCartAction ", item, option);
   return (dispatch, getState) => {
     let totalAmount = 0;
+    console.log(totalAmount,getState().labTestState,"getState().labTestState.totalCartAmount");
     let insideCartArray = [...getState().labTestState.cartArray];
 
     if (insideCartArray.length > 0) {
       for (let i = 0; i < insideCartArray.length; i++) {
+        console.log(insideCartArray[i].Amount,"insideCartArray[i].Amount");
         totalAmount = totalAmount + insideCartArray[i].Amount;
       }
     } else {

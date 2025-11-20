@@ -108,6 +108,7 @@ class RatingsView extends Component {
               }
               ratingColor={Constants.COLOR.THEME_COLOR}
               tintColor={'#F5F5F5'}
+              ratingBackgroundColor={'#c5c5c5'}
               startingValue={
                 this.state.isShowProps
                   ? this.props.phlebRatingValue

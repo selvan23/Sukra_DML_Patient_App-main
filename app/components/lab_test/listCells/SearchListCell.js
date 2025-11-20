@@ -59,6 +59,7 @@ class SearchListCell extends Component {
   }
 
   _renderButtonName = (cartArray, item) => {
+
     let isInCart = false;
     cartArray.forEach((cartItem) => {
       if (cartItem.Service_Code === item.Service_Code) {
@@ -160,7 +161,7 @@ class SearchListCell extends Component {
                 baseFontStyle={styles.prizeText}
                 html={this.props.currency + ' ' + item.Amount}
               /> */}
-              <Text style={styles.prizeText}>{this.props.currency + ' ' + item.Amount}</Text>
+              <Text style={styles.prizeText}>{this.props.currency + ' ' + item.Amount?.toFixed(2)}</Text>
             </View>
           </View>
           <TouchableOpacity
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     alignSelf: 'center',
     justifyContent: 'flex-end',
-    flex: 0.7,
+    flex: 0.9,
   },
   prizeText: {
     fontSize: Constants.FONT_SIZE.SM,

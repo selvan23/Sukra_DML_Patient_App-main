@@ -229,6 +229,7 @@ class LabTestPaymentDetails extends Component {
     let sampleCollectionCharge = 0;
     let payableAmount = 0;
 
+
     console.log("samplecollectionarr ..", this.props.sampleCollectionArr);
 
     this.props.sampleCollectionArr.map((data) => {
@@ -370,6 +371,9 @@ class LabTestPaymentDetails extends Component {
           keyboardShouldPersistTaps={'handled'}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1 }}
+          extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+          enableOnAndroid={true}
+          enableAutomaticScroll={true}
         >
           <View style={styles.subContainer}>
             <Text style={styles.headerText}>Booking Details </Text>
@@ -584,7 +588,8 @@ class LabTestPaymentDetails extends Component {
       this.props.sampleCollectionArr.length > 0
     ) {
       let totalVatAmount = 0, totalBillAmount = 0, totalMedicalAidAmount = 0, patientDue = 0, discountAmount = 0, netAmount = 0;
-      let sampleCollectionCharge = 0;
+      let sampleCollectionCharge = 0; 
+
       this.props.sampleCollectionArr.map(data => {
         if (data.hasOwnProperty('T_VAT_Amount')) {
           totalVatAmount += data['T_VAT_Amount'];
@@ -1114,6 +1119,20 @@ class LabTestPaymentDetails extends Component {
                   // return;
                   this.props.getOnlinePaymentUrl(data, (isSuccess, paymentUrlList) => {
                     if (isSuccess) {
+                      // Safety check: ensure paymentUrlList is valid array with redirectUrl
+                      if (!paymentUrlList || 
+                          !Array.isArray(paymentUrlList) || 
+                          paymentUrlList.length === 0 || 
+                          !paymentUrlList[0] || 
+                          !paymentUrlList[0].redirectUrl) {
+                        Utility.showAlert(
+                          Constants.ALERT.TITLE.ERROR,
+                          'Payment URL not available. Please try again.',
+                        );
+                        this._endBookingProgress();
+                        return;
+                      }
+                      const safePaymentUrlList = paymentUrlList;
                       this._endBookingProgress();
                       // Actions.paymentWebView({
                       //   InvoiceNumber: invoiceNumber,
@@ -1129,8 +1148,11 @@ class LabTestPaymentDetails extends Component {
                         url: this.props.paymentUrl,
                         postBodyData: orderFormData,
                         Amount_Payable: patientDue,
-                        paymentDetails: paymentUrlList,
+                        paymentDetails: safePaymentUrlList,
                       });
+                    } else {
+                      // Handle error case
+                      this._endBookingProgress();
                     }
                   });
                 } else {

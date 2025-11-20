@@ -83,9 +83,19 @@ export default class FullChart extends Component {
         visible: false,
         value: 0,
       },
+      dimensions: Dimensions.get('window'),
     };
+    this.dimensionsChangeHandler = null;
   }
   componentWillMount() {
+    // Add dimensions change listener for orientation changes
+    this.dimensionsChangeHandler = Dimensions.addEventListener(
+      'change',
+      ({window}) => {
+        this.setState({dimensions: window});
+      },
+    );
+
     Orientation.getOrientation((orientation) => {
       if (orientation === 'PORTRAIT' || orientation === 'PORTRAITUPSIDEDOWN') {
         Orientation.lockToLandscape();
@@ -103,6 +113,11 @@ export default class FullChart extends Component {
   };
 
   componentWillUnmount() {
+    // Remove dimensions change listener
+    if (this.dimensionsChangeHandler) {
+      this.dimensionsChangeHandler.remove();
+    }
+
     Orientation.lockToPortrait();
     // Remember to remove listener
     Orientation.removeOrientationListener(this._orientationDidChange);
@@ -143,6 +158,13 @@ export default class FullChart extends Component {
       Math.min(...arrdata.datasets[0].data),
     );
     let dataSets = arrdata.datasets[0].data;
+    
+    // Get current dimensions for responsive chart
+    const currentWidth = this.state.dimensions.width;
+    const currentHeight = this.state.dimensions.height;
+    const chartWidth = Math.max(currentWidth, currentHeight) - 20; // Use larger dimension for landscape
+    const labelOffset = -22; // Fixed spacing for landscape mode
+    
     console.log('device width: ', deviceWidth);
     return (
       <View style={styles.mainContainer}>
@@ -183,7 +205,7 @@ export default class FullChart extends Component {
                         // height: 24,
                         // width: 24,
                         position: 'absolute',
-                        top: y + 6, // <--- relevant to height / width (
+                        top: y + labelOffset, // <--- Responsive spacing based on orientation
                         left: x, // <--- width / 2
                       }}>
                       <Text style={{fontWeight: 'bold'}}>{indexData}</Text>
@@ -193,7 +215,7 @@ export default class FullChart extends Component {
                 style={styles.chartStyles}
                 data={arrdata}
                 // width={arrdata.datasets[0].data.length * 120}
-                width={deviceHeight - 20}
+                width={chartWidth}
                 height={200}
                 getDotColor={(dataPoint, dataPointIndex) => {
                   return '#0936EE';
@@ -252,7 +274,7 @@ export default class FullChart extends Component {
                       // height: 24,
                       // width: 24,
                       position: 'absolute',
-                      top: y + 6, // <--- relevant to height / width (
+                      top: y + labelOffset, // <--- Responsive spacing based on orientation
                       left: x, // <--- width / 2
                     }}>
                     <Text style={{fontWeight: 'bold'}}>{indexData}</Text>
@@ -263,7 +285,7 @@ export default class FullChart extends Component {
               data={arrdata}
               // width={arrdata.datasets[0].data.length * 120}
               // width={deviceHeight / 2}
-              width={deviceHeight - 20}
+              width={chartWidth}
               height={200}
               getDotColor={(dataPoint, dataPointIndex) => {
                 return '#0936EE';

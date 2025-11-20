@@ -320,9 +320,30 @@ export const getOnlinePaymentUrl = (postData, callback) => {
               type: Constants.ACTIONS.GET_ONLINEPAYMENT_URL_DETAILS,
               paymentUrlDetails: JSON.stringify(response.Message),
             });
-            callback(true, response.Message.paymentUrlList);
+            // Safely access paymentUrlList - handle both array and object responses
+            console.log('getOnlinePaymentUrl response.Message:', response.Message);
+            let paymentUrlList = [];
+            
+            if (Array.isArray(response.Message) && response.Message.length > 0) {
+              // If response.Message is already an array, use it directly
+              paymentUrlList = response.Message;
+            } else if (response.Message && typeof response.Message === 'object') {
+              // If response.Message is an object, check for paymentUrlList property
+              if (Array.isArray(response.Message.paymentUrlList)) {
+                paymentUrlList = response.Message.paymentUrlList;
+              } else if (response.Message.paymentUrlList) {
+                // If paymentUrlList is a single object, wrap it in an array
+                paymentUrlList = [response.Message.paymentUrlList];
+              } else {
+                // If no paymentUrlList property, try using the Message itself
+                paymentUrlList = [response.Message];
+              }
+            }
+            
+            console.log('getOnlinePaymentUrl extracted paymentUrlList:', paymentUrlList);
+            callback(true, paymentUrlList);
           } else {
-            if (response.Message[0].Message != null) {
+            if (response.Message && response.Message[0] && response.Message[0].Message != null) {
               Utility.showAlert(
                 Constants.ALERT.TITLE.ERROR,
                 response.Message[0].Message,
@@ -333,12 +354,16 @@ export const getOnlinePaymentUrl = (postData, callback) => {
                 Constants.VALIDATION_MSG.NO_DATA_FOUND,
               );
             }
+            // Call callback with false to indicate failure
+            callback(false, null);
           }
         })
 
         .catch(error => {
           dispatch(hidePaymentDetailLoading());
           dispatch(handleError(error));
+          // Call callback with false to indicate failure
+          callback(false, null);
         });
     }, 500);
   };

@@ -164,44 +164,99 @@ export default class PdfReport extends Component {
       );
     }
   }
+  // _onShareClick = async () => {
+  //   try {
+  //     const fileUrl = this.props?.route?.params.pdfURL;
+  //     const fileName = `temp_share_${Date.now()}.pdf`;
+  //     const tempFilePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      
+  //     // Download file to cache directory for sharing
+  //     const downloadResult = await RNFS.downloadFile({
+  //       fromUrl: fileUrl,
+  //       toFile: tempFilePath,
+  //       background: false,
+  //     }).promise;
+      
+  //     if (downloadResult.statusCode === 200) {
+  //       // Read file as base64 for sharing
+  //       const base64Data = await RNFS.readFile(tempFilePath, 'base64');
+  //       const shareData = 'data:application/pdf;base64,' + base64Data;
+        
+  //       await Share.open({
+  //         url: shareData,
+  //         message: this.props?.route?.params.Pt_Name,
+  //         title: 'Share Report',
+  //       });
+        
+  //       // Clean up temporary file
+  //       await RNFS.unlink(tempFilePath);
+  //     } else {
+  //       throw new Error(`Failed to download file for sharing: ${downloadResult.statusCode}`);
+  //     }
+  //   } catch (error) {
+  //     console.log('Share error:', error);
+  //     Alert.alert(
+  //       'Share Failed',
+  //       'Unable to share the file. Please try again.',
+  //       [{text: 'OK'}]
+  //     );
+  //   }
+  // };
+  
   _onShareClick = async () => {
     try {
       const fileUrl = this.props?.route?.params.pdfURL;
       const fileName = `temp_share_${Date.now()}.pdf`;
       const tempFilePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-      
-      // Download file to cache directory for sharing
+  
+      // Download file
       const downloadResult = await RNFS.downloadFile({
         fromUrl: fileUrl,
         toFile: tempFilePath,
-        background: false,
       }).promise;
-      
+  
       if (downloadResult.statusCode === 200) {
-        // Read file as base64 for sharing
-        const base64Data = await RNFS.readFile(tempFilePath, 'base64');
-        const shareData = 'data:application/pdf;base64,' + base64Data;
-        
-        await Share.open({
-          url: shareData,
-          message: this.props?.route?.params.Pt_Name,
-          title: 'Share Report',
-        });
-        
-        // Clean up temporary file
-        await RNFS.unlink(tempFilePath);
+        try {
+          await Share.open({
+            url: 'file://' + tempFilePath,   // ✅ Use file path instead of base64
+            title: 'Share Report',
+            message: this.props?.route?.params.Pt_Name,
+            type: 'application/pdf',        // ✅ Important for Android recognition
+          });
+        } catch (shareError) {
+          // Share.open can reject even when share is successful (e.g., after email is sent)
+          // Only show error for actual failures, not user cancellations or successful shares
+          const errorMessage = shareError?.message || shareError?.toString() || '';
+          const isUserCancellation = 
+            errorMessage.includes('User did not share') ||
+            errorMessage.includes('User cancelled') ||
+            errorMessage.includes('Not_Available') ||
+            errorMessage.includes('User canceled') ||
+            errorMessage === 'User did not share';
+          
+          if (!isUserCancellation) {
+            // Only show alert for actual errors
+            console.log('Share error:', shareError);
+            Alert.alert('Share Failed', 'Unable to share the file. Please try again.');
+          } else {
+            // User cancelled or share completed successfully - no error needed
+            console.log('Share cancelled or completed:', shareError);
+          }
+        }
+  
+        // Optional: delete file after share
+        setTimeout(() => {
+          RNFS.unlink(tempFilePath).catch(() => {});
+        }, 2000);
       } else {
-        throw new Error(`Failed to download file for sharing: ${downloadResult.statusCode}`);
+        Alert.alert('Download Failed', 'Unable to download the file for sharing');
       }
     } catch (error) {
-      console.log('Share error:', error);
-      Alert.alert(
-        'Share Failed',
-        'Unable to share the file. Please try again.',
-        [{text: 'OK'}]
-      );
+      console.log('Download/Share error:', error);
+      Alert.alert('Share Failed', 'Unable to share the file. Please try again.');
     }
   };
+  
   _onDownloadClick = () => {
     Alert.alert(
       Constants.ALERT.TITLE.INFO,

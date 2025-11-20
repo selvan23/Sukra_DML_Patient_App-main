@@ -91,6 +91,11 @@ export const invokeUserVsDefaultBranch = (
                 Constants.ALERT.TITLE.SUCCESS,
                 Constants.VALIDATION_MSG.BRANCH_UPDATED,
               );
+              
+              // Clear cart when branch is updated successfully
+              dispatch({
+                type: Constants.ACTIONS.LAB_TEST_SEARCH_TO_INITIAL,
+              });
             }
           }
         } else {

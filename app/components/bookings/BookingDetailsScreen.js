@@ -673,7 +673,8 @@ class BookingDetailsScreen extends Component {
               source={require('../../images/mobile.png')}
             />
             <Text style={styles.nameAddressRightMobileText}>
-              {this.props.bookingDetailData.Mobile_No}
+              {/* {this.props.bookingDetailData.Mobile_no} */}
+              {this.props.bookingDetailData.Pt_Mobile_No}
             </Text>
           </View>
 

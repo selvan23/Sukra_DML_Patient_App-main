@@ -9,7 +9,6 @@ import {Alert, Dimensions, Platform, ToastAndroid} from 'react-native';
 
 // import {Actions} from 'react-native-router-flux';
 import {BackHandler} from 'react-native';
-import RNExitApp from '@logicwind/react-native-exit-app';
 
 export let userTokenRenewalTimer;
 import {ALERT} from './Constants';
@@ -44,7 +43,7 @@ export default class Utility {
     Alert.alert(
       title,
       message,
-      [{text: ALERT.BTN.OK, onPress: () => RNExitApp.exitApp()}],
+      [{text: ALERT.BTN.OK, onPress: () => BackHandler.exitApp()}],
       {cancelable: false},
     );
   }

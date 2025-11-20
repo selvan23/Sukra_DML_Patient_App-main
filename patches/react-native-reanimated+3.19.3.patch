@@ -1,0 +1,62 @@
+diff --git a/node_modules/react-native-reanimated/android/.project b/node_modules/react-native-reanimated/android/.project
+new file mode 100644
+index 0000000..f02140b
+--- /dev/null
++++ b/node_modules/react-native-reanimated/android/.project
+@@ -0,0 +1,28 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<projectDescription>
++	<name>react-native-reanimated</name>
++	<comment>Project react-native-reanimated created by Buildship.</comment>
++	<projects>
++	</projects>
++	<buildSpec>
++		<buildCommand>
++			<name>org.eclipse.buildship.core.gradleprojectbuilder</name>
++			<arguments>
++			</arguments>
++		</buildCommand>
++	</buildSpec>
++	<natures>
++		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
++	</natures>
++	<filteredResources>
++		<filter>
++			<id>1761543730636</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
++</projectDescription>
+diff --git a/node_modules/react-native-reanimated/android/build.gradle b/node_modules/react-native-reanimated/android/build.gradle
+index e102f43..2372019 100644
+--- a/node_modules/react-native-reanimated/android/build.gradle
++++ b/node_modules/react-native-reanimated/android/build.gradle
+@@ -71,13 +71,21 @@ def isNewArchitectureEnabled() {
+ }
+ 
+ def resolveReactNativeDirectory() {
+-    def reactNativeLocation = safeAppExtGet("REACT_NATIVE_NODE_MODULES_DIR", null)
++    // First check rootProject.ext for compatibility with gesture handler
++    def reactNativeLocation = safeExtGet("REACT_NATIVE_NODE_MODULES_DIR", null)
+     if (reactNativeLocation != null) {
+         return file(reactNativeLocation)
+     }
+ 
++    def reactNativeLocationApp = safeAppExtGet("REACT_NATIVE_NODE_MODULES_DIR", null)
++    if (reactNativeLocationApp != null) {
++        return file(reactNativeLocationApp)
++    }
++
+     // Fallback to node resolver for custom directory structures like monorepos.
+-    def reactNativePackage = file(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim())
++    // Use the project root directory instead of rootDir to ensure correct resolution
++    def projectRoot = rootProject.projectDir
++    def reactNativePackage = file(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, projectRoot).text.trim())
+     if(reactNativePackage.exists()) {
+         return reactNativePackage.parentFile
+     }

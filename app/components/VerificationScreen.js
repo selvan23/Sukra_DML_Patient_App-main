@@ -94,6 +94,9 @@ class VerificationScreen extends Component {
             keyboardShouldPersistTaps={'handled'}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{flexGrow: 1}}
+            extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>
@@ -152,6 +155,9 @@ class VerificationScreen extends Component {
           keyboardShouldPersistTaps={'handled'}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{flexGrow: 1}}
+          extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+          enableOnAndroid={true}
+          enableAutomaticScroll={true}
         >
           <View style={styles.bodyContainerTop}>
             <View style={styles.titleView}>
@@ -181,7 +187,13 @@ class VerificationScreen extends Component {
 
   _renderVerificationView = () => {
     return (
-      <KeyboardAwareScrollView keyboardShouldPersistTaps={'handled'} style={styles.registerContainer}>
+      <KeyboardAwareScrollView 
+        keyboardShouldPersistTaps={'handled'} 
+        style={styles.registerContainer}
+        extraScrollHeight={Platform.OS === 'android' ? 150 : 20}
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
+      >
         <View style={styles.registerInnerView}>
           <View style={{marginHorizontal: 10}}>
             <Image

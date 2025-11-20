@@ -21,6 +21,7 @@ let initialState = {
 
 export const labTestState = (state = initialState, action) => {
   const {searchResponseArray, cartCount, cartArray, totalCartAmount} = action;
+
   switch (action.type) {
     case ACTIONS.SHOW_TEST_SEARCH_LOADING:
       return {...state, isSearchLoading: true};

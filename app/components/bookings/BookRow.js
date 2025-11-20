@@ -19,6 +19,7 @@ import {
   Dimensions,
   Linking,
   Platform,
+  Alert,
 } from 'react-native';
 import Constants from '../../util/Constants';
 import Utility from '../../util/Utility';
@@ -340,6 +341,10 @@ class BookRow extends Component {
   };
 
   _payNowClick = rowDataJson => {
+if(this.props.profileDetails.Sur_Name === undefined || this.props.profileDetails.Sur_Name === null || this.props.profileDetails.Sur_Name === '') {
+Alert.alert('Please Update your surname in Profile page to proceed with payment');  
+return;
+}
 
     let postData = {
       UserName: store.getState().configState.mobileNo,
@@ -348,6 +353,7 @@ class BookRow extends Component {
       Booking_Date: rowDataJson.Booking_Date,
       Booking_No: rowDataJson.Booking_No,
     };
+    console.log("postData", postData);
     this.props.invokeBookingDetailList(postData, isSuccess => {
       console.log("Booking Details Start");
       console.log("Booking Details Ends");

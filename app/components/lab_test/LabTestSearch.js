@@ -83,6 +83,7 @@ class LabTestSearch extends Component {
 
   componentDidMount() {
     console.log("did mount",this.state);
+
     console.log(this.props.arrGuarntorRefererDetails);
     if (this.props.arrGuarntorRefererDetails.length > 0) {
       console.log("props");
@@ -252,6 +253,7 @@ class LabTestSearch extends Component {
         contentContainerStyle={{flexGrow: 1}}
       >
         {this.props.cartArray.length > 0 ? (
+          //<View style={{marginBottom: 20, marginHorizontal: 5}}/>
           <View style={{marginBottom: 20, marginHorizontal: 5}}>
             <FlatList
               data={this.props.cartArray}
