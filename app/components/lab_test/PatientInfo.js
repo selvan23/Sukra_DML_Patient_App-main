@@ -190,6 +190,7 @@ class PatientInfo extends Component {
       Constants.ASYNC.ASYNC_DEFAULT_FIRM_NO,
     ])
       .then(value => {
+        console.log(value,"xxxxxxxxxxxxxx");
         this.props.setLoginMobileNumber(value[0][1]);
         this.props.setLoginFirmNumber(value[1][1]);
         this.props.getPatientList(value[0][1]);
@@ -202,6 +203,7 @@ class PatientInfo extends Component {
 
   componentWillUnmount() {
     this.willFocusSubscription();
+   // this._getAsyncAndAPICall();
   }
 
   /**
@@ -1192,6 +1194,7 @@ class PatientInfo extends Component {
           <TouchableOpacity
             disabled={this.state.btnNextDisabled}
             onPress={() => {
+              this._getAsyncAndAPICall();
               this.setState({
                 btnNextDisabled: true,
                 isTouched: true,

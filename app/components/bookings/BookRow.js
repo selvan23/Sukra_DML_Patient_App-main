@@ -40,7 +40,7 @@ import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
 import LoadingScreen from '../common/LoadingScreen';
 import { bookRowStyles as styles } from '../../styles';
-import { navigate } from '../../rootNavigation';
+import { navigate, navigationReplace } from '../../rootNavigation';
 
 const deviceWidth = Dimensions.get('window').width;
 
@@ -342,7 +342,19 @@ class BookRow extends Component {
 
   _payNowClick = rowDataJson => {
 if(this.props.profileDetails.Sur_Name === undefined || this.props.profileDetails.Sur_Name === null || this.props.profileDetails.Sur_Name === '') {
-Alert.alert('Please Update your surname in Profile page to proceed with payment');  
+Alert.alert(
+  Constants.ALERT.TITLE.ERROR,
+  'Please Update User Surname in Profile page to proceed with payment',
+  [
+    {
+      text: Constants.ALERT.BTN.OK,
+      onPress: () => {
+        navigate('ProfileScreen');
+      },
+    },
+  ],
+  {cancelable: false},
+);
 return;
 }
 

@@ -117,10 +117,10 @@ export const selectPatientList = (username, callback) => {
             }
           } else {
             if (response.Message[0].Message != null) {
-              Utility.showAlert(
-                Constants.ALERT.TITLE.ERROR,
-                response.Message[0].Message,
-              );
+              // Utility.showAlert(
+              //   Constants.ALERT.TITLE.ERROR,
+              //   response.Message[0].Message,
+              // );
             } else {
               Utility.showAlert(
                 Constants.ALERT.TITLE.ERROR,

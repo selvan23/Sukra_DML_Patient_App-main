@@ -18,6 +18,7 @@ import {
   TouchableOpacity,
   Image,
   Platform,
+  Alert,
 } from 'react-native';
 import Constants from '../../util/Constants';
 import ButtonNext from '../common/ButtonNext';
@@ -158,7 +159,7 @@ class LabTestPaymentDetails extends Component {
 
   }
   componentDidMount() {
-    console.log('component did mount', this.props.route);
+    console.log('component did mount', this.props.route,this.props.selectedLoginFirmNo);
     if (this.props?.route?.params?.isCodeCopy) {
       this.setState({ voucherInput: this.props?.route?.params?.couponCode });
       this.setState({ couponOfferPercentage: this.props?.route?.params?.Offer_Percentage });
@@ -672,6 +673,20 @@ class LabTestPaymentDetails extends Component {
   };
 
   _paymentClick = isFromOnlinePayment => {
+    if(this.props.profileDetails.Sur_Name === undefined || this.props.profileDetails.Sur_Name === null || this.props.profileDetails.Sur_Name === '') {
+      Alert.alert(
+        Constants.ALERT.TITLE.ERROR,
+        'Please Update User Surname in Profile page to proceed with payment',
+        [
+          {
+            text: Constants.ALERT.BTN.OK,
+            onPress: () => {},
+          },
+        ],
+        {cancelable: false},
+      );
+      return;
+    }
     this.setState({ isOnlinePaymentSelected: isFromOnlinePayment });
   };
 

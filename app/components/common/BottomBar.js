@@ -66,11 +66,31 @@ class BottomBar extends Component {
 
   componentWillUnmount() {}
 
+  // Get active tab index from navigation state
+  getActiveTabIndex = () => {
+    // React Navigation passes state directly as a prop to tab bar components
+    if (this.props.state && this.props.state.index !== undefined) {
+      return this.props.state.index;
+    }
+    // Alternative: try to get state from navigation object
+    if (this.props.navigation && this.props.navigation.getState) {
+      try {
+        const navState = this.props.navigation.getState();
+        if (navState && navState.index !== undefined) {
+          return navState.index;
+        }
+      } catch (error) {
+        console.log('Error getting navigation state:', error);
+      }
+    }
+    // Fallback to local state if navigation state is not available
+    return this.state.activeTabIndex;
+  };
+
   render() {
-    // const {state} = this.props.navigation;
-    // let activeTabIndex = state.index;
-    // console.log('Active Tab Index ', activeTabIndex);
-    console.log('Bottom bar calll', this.props.menuList); 
+    // Get active tab index from navigation state
+    const activeTabIndex = this.getActiveTabIndex();
+    console.log('Bottom bar calll', this.props.menuList, 'Active Tab Index:', activeTabIndex); 
     if (this.props.menuList !== undefined && this.props.menuList.length > 1) {
       return (
         <View style={styles.mainContainer}>
@@ -82,7 +102,7 @@ class BottomBar extends Component {
                 this.navigationTab(this.props.menuList[0].Main_Menu_Code);
               }}>
               <View style={[styles.imageBackground]}>
-                {this._displayIconOne(this.state.activeTabIndex)}
+                {this._displayIconOne(activeTabIndex)}
               </View>
 
               <Text numberOfLines={1} style={styles.label}>
@@ -100,7 +120,7 @@ class BottomBar extends Component {
                 this.navigationTab(this.props.menuList[1].Main_Menu_Code);
               }}>
               <View style={[styles.imageBackground]}>
-                {this._displayIconTwo(this.state.activeTabIndex)}
+                {this._displayIconTwo(activeTabIndex)}
               </View>
               <Text numberOfLines={1} style={styles.label}>
                 {this.props.menuList[1].Menu_Desc}
@@ -116,7 +136,7 @@ class BottomBar extends Component {
                 this.navigationTab(this.props.menuList[2].Main_Menu_Code);
               }}>
               <View style={[styles.imageBackground]}>
-                {this._displayIconThree(this.state.activeTabIndex)}
+                {this._displayIconThree(activeTabIndex)}
               </View>
               <Text numberOfLines={1} style={styles.label}>
                 {this.props.menuList[2].Menu_Desc}
@@ -132,7 +152,7 @@ class BottomBar extends Component {
                 this.navigationTab(this.props.menuList[3].Main_Menu_Code);
               }}>
               <View style={[styles.imageBackground]}>
-                {this._displayIconFour(this.state.activeTabIndex)}
+                {this._displayIconFour(activeTabIndex)}
               </View>
               <Text numberOfLines={1} style={styles.label}>
                 {this.props.menuList[3].Menu_Desc}
@@ -148,7 +168,7 @@ class BottomBar extends Component {
                 this.navigationTab(this.props.menuList[4].Main_Menu_Code);
               }}>
               <View style={[styles.imageBackground]}>
-                {this._displayIconFive(this.state.activeTabIndex)}
+                {this._displayIconFive(activeTabIndex)}
               </View>
               <Text numberOfLines={1} style={styles.label}>
                 {this.props.menuList[4].Menu_Desc}

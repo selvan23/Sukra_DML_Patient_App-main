@@ -147,7 +147,7 @@ class SearchListCell extends Component {
     return (
       <View style={styles.rowContainer}>
         <View style={[styles.subRowContainer]}>
-          <View style={{flexDirection: 'row', width: '70%'}}>
+          <View style={{flexDirection: 'row', width: '74%'}}>
             {item.Suppress_Discount ? (
               <Text style={styles.notes}>{' *'} </Text>
             ) : (
@@ -240,15 +240,18 @@ const styles = StyleSheet.create({
   },
   subRowContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 10,
+    // justifyContent: 'space-between',
   },
   prizeTextView: {
-    fontSize: Constants.FONT_SIZE.SM,
     paddingVertical: 8,
     paddingHorizontal: 0,
     alignSelf: 'center',
-    justifyContent: 'flex-end',
-    flex: 0.9,
+    justifyContent: 'center',
+    width: Platform.OS === 'android' ? deviceWidth * 0.3 : 'auto',
+    flex: Platform.OS === 'ios' ? 0.8 : null,
+    minWidth: deviceWidth * 0.20,
+    maxWidth: deviceWidth * 0.4,
   },
   prizeText: {
     fontSize: Constants.FONT_SIZE.SM,
